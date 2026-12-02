@@ -153,6 +153,11 @@ ASK_CUBE_MONTHS = 8
 EMPTY_GUARD_ROWS = 1000
 # Warn when a re-read file comes back with fewer than this fraction of its last row count.
 SHRINK_WARN_RATIO = 0.7
+# Warn in the dashboard header when a month that held at least MONTH_DROP_MIN_LEADS leads on the previous refresh comes back with
+# less than MONTH_DROP_RATIO of them. A month doesn't lose half its leads between two refreshes unless rows have gone missing
+# (seen 2026-12-02: Sep'26 went from 458,843 to 2,472 leads when it left the rolling files).
+MONTH_DROP_MIN_LEADS = 20000
+MONTH_DROP_RATIO = 0.5
 # The source team's daily job rewrites the rolling files in batches (observed 2026-10-06:
 # one TVS file went 9,000 -> 114,000 -> 177,077 rows over ~45 minutes, bumping
 # modifiedTime every few minutes). Reading mid-rewrite captures a partial sheet, so a
@@ -700,6 +705,31 @@ def _date_sort_key(raw):
         return datetime.strptime(raw, "%Y-%b-%d").strftime("%Y-%m-%d")
     except ValueError:
         return "9999"
+
+
+def static_first(rows, rolling_ids):
+    """`rows` with those read from the rolling files (ids in `rolling_ids`) moved to the end, each part in its own order.
+
+    deduplicate() keeps the FIRST copy of a lead. When a dated file ("... - Sep'26") is read while a rolling file still holds the
+    same month, the dated file's copy has to be the one kept: the rolling file is rewritten with the next month within a day,
+    a dated file never changes. (Before this, the rolling copy came first, the dated file's rows were thrown away as duplicates,
+    and when the rolling file rotated the month disappeared -- 2026-12-01/02, Sep'26.)"""
+    rolling = [r for r in rows if r.get("_file_id") in rolling_ids]
+    if not rolling:
+        return rows
+    return [r for r in rows if r.get("_file_id") not in rolling_ids] + rolling
+
+
+def month_drop_warnings(prev_by_month, by_month):
+    """Header warnings for months that lost most of their leads since the previous refresh (oldest month first)."""
+    order = {m: i for i, m in enumerate(MONTH_ORDER)}
+    out = []
+    for m in sorted(prev_by_month or {}, key=lambda m: order.get(m, 999)):
+        was, now = prev_by_month[m], (by_month or {}).get(m, 0)
+        if was >= MONTH_DROP_MIN_LEADS and now < was * MONTH_DROP_RATIO:
+            out.append(f"{m} fell from {was:,} to {now:,} leads since the last refresh — its rows have probably gone missing "
+                       f"(a month that left the rolling files before its dated copy was read, or a file missing from the cache)")
+    return out
 
 
 def unique_phone_per_month(rows, brands=None, stats=None):
@@ -1728,6 +1758,14 @@ def main():
         print("all_leads.json.gz not in cache — forcing full reprocess of all Drive files.")
         manifest["processed"] = {}   # treat every file as new so they all get re-downloaded
 
+    # What the dashboard said last time, for the month-collapse check at the end of the run.
+    prev_by_month = {}
+    try:
+        with open(DASH_F) as f:
+            prev_by_month = json.load(f).get("by_month") or {}
+    except Exception:
+        pass
+
     # Auth
     print("Authenticating with Google Drive + Sheets...")
     drive_svc, sheets_svc = get_services()
@@ -1773,11 +1811,24 @@ def main():
     run_info = {}       # fid -> {"checked": str, "ok": bool, "settled": bool}  for the roster
     settle_budget = {"left": SETTLE_BUDGET}
 
+    # A dated (static) file the manifest says was read, but none of whose rows are in the cache, has been lost from the cache: the
+    # cache was restored from an older run, or an earlier version of this script threw the file's rows away as duplicates. Its
+    # modifiedTime hasn't changed, so nothing would ever read it again -- read it again now. (Rolling files are read every run.)
+    cached_rows = Counter(r.get("_file_id") for r in all_rows)
+    heal_ids = {f["id"] for f in files
+                if not rolling_role(f["name"]) and manifest["processed"].get(f["id"], {}).get("rows", 0) > 0
+                and not cached_rows.get(f["id"])}
+    for f in files:
+        if f["id"] in heal_ids:
+            print(f"  ⚠ none of the {manifest['processed'][f['id']]['rows']:,} rows of '{f['name']}' are in the cache — it will be read again")
+    retry_ids |= heal_ids
+
     def ingest(f, role, prev):
         """Read one Drive file and fold the result into the manifest and this run's rows."""
         fid, name, mtime = f["id"], f["name"], f["modifiedTime"]
         file_warnings.pop(fid, None)     # a file's warnings are those of its most recent read
         retry_ids.discard(fid)
+        heal_ids.discard(fid)
         if role:
             run_info[fid] = {"checked": None, "ok": False, "settled": True}
 
@@ -1873,6 +1924,7 @@ def main():
                 continue
 
             why = (f"rolling {role[1]} — re-read every run" if role and first_pass
+                   else "its rows are missing from the cache" if fid in heal_ids
                    else "renamed since last run" if renamed
                    else f"modified {mtime[:10]}" if first_pass
                    else "trying again — it couldn't be read properly earlier in this run" if fid in retry_ids
@@ -1980,12 +2032,17 @@ def main():
         # Fall through to rebuild aggregations + update index.html even with no new data
         # (catches code changes to aggregation logic, new mapping files, etc.)
 
-    # Deduplicate full dataset
+    # Deduplicate full dataset. Where a lead is in a rolling file and in a dated copy, the dated copy is the one kept.
+    rolling_ids = {f["id"] for f in files if rolling_role(f["name"])}
     print(f"\nDeduplicating {len(all_rows):,} total rows...")
-    all_rows = deduplicate(all_rows)
-    print(f"After dedup: {len(all_rows):,} unique leads")
+    deduped = deduplicate(static_first(all_rows, rolling_ids))
+    print(f"After dedup: {len(deduped):,} unique leads")
 
-    # Save leads (gzip-compressed — ~9MB vs 71MB raw)
+    # Save leads (gzip-compressed — ~9MB vs 71MB raw). The cache keeps EVERY row of every file exactly as it was read; only
+    # what the dashboard counts (`deduped`) is deduplicated. Saving the deduplicated rows instead lost a file's rows whenever
+    # another file held the same leads and was later rewritten: the file's rows were gone from the cache but its manifest
+    # entry said "read", so nothing ever read it again (Sep'26, 2026-12-02: the dated copies were saved ~11 h before the rolling
+    # files rotated, so they were first read next to the rolling copy; at the 1 Nov rollover the order was the other way round).
     with gzip.open(LEADS_F, "wt", encoding="utf-8") as f:
         json.dump(all_rows, f)
     gz_mb = os.path.getsize(LEADS_F) / 1024 / 1024
@@ -2004,8 +2061,8 @@ def main():
     # Counts for UNIQUE_PHONE_BRANDS are by unique mobile number per month. That is applied to what the
     # dashboard counts, not to the cache saved above, which keeps every distinct lead.
     up_stats = {}
-    agg_rows = unique_phone_per_month(all_rows, stats=up_stats)
-    left_out = len(all_rows) - len(agg_rows)
+    agg_rows = unique_phone_per_month(deduped, stats=up_stats)
+    left_out = len(deduped) - len(agg_rows)
     print(f"Unique-phone rule ({', '.join(sorted(UNIQUE_PHONE_BRANDS))}): {left_out:,} repeat-phone leads left out of the counts")
     dash = build_aggregations(agg_rows, model_to_bu=model_to_bu, oem_data=oem_data)
     dash["unique_phone"] = {"brands": sorted(UNIQUE_PHONE_BRANDS), "left_out": left_out,
@@ -2013,6 +2070,7 @@ def main():
     print(f"Total: {dash['total']:,} | Brands: {list(dash['by_brand'].keys())}")
     for prob in dash["fact"].get("problems", []):
         warnings.append(f"Lead table does not reconcile with the aggregates — {prob}")
+    warnings.extend(month_drop_warnings(prev_by_month, dash["by_month"]))
 
     # What this run read from the rolling source files, and anything that looked off —
     # shown in the dashboard header so it's visible without opening the Actions log.

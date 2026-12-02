@@ -781,6 +781,87 @@ check("lead table files every lead under its BU (this is what every tab filters 
 _unaliased = [dict(r, brand="Triumph") if r["model"].startswith("Triumph") else r for r in _bu_rows()]   # same rows, brand still "Triumph"
 check("rows that still carry brand 'Triumph' land in the same place", _C(r[3] for r in rd.decode_fact(rd.build_aggregations(_unaliased, model_to_bu=_map28)["fact"])) == _prods28)
 
+# ============ RUN 29: month rollover with a dated copy (the Sep'26 incident, 1-2 Dec 2026) =============
+# The source team copies the oldest month into a new dated file ("... - Sep'26") a few hours BEFORE the daily job rotates the
+# rolling files. The dated copy is first read while "Previous to Previous Month" still holds the same leads; the next day that
+# rolling file holds the next month. The dated copy must keep the month alive.
+print("\n== RUN 29: dated copy first read while the rolling file still holds the same month, then the rolling file rotates ==")
+import gzip as _gz29
+from collections import Counter as _C29
+def reset_env():
+    for p in (rd.MANIFEST_F, rd.LEADS_F):
+        if os.path.exists(p): os.remove(p)
+    LISTING[:] = []; CONTENT.clear(); MT.clear(); FAIL.clear()
+reset_env()
+Bk = "Bike CPS Triggered LD LMS Status"
+S29, O29, N29, D29 = "Sep'2026", "Oct'2026", "Nov'2026", "Dec'2026"
+SEP_TVS, SEP_BKE = 70_000_000, 90_000_000                # the same leads (same opty_id) sit in the rolling file and its dated copy; one id range per brand
+ROLL_MT, DATED_MT = "2026-10-05T03:00:00Z", "2026-10-05T16:00:00Z"   # the dated copy is saved later in the day than the rolling files
+def rolling_listing():
+    return [{"id": "tvsT", "name": B, "modifiedTime": ROLL_MT}, {"id": "tvsT1", "name": f"{B} - Previous Month", "modifiedTime": ROLL_MT},
+            {"id": "tvsT2", "name": f"{B} - Previous to Previous Month", "modifiedTime": ROLL_MT},
+            {"id": "bkT", "name": Bk, "modifiedTime": ROLL_MT}, {"id": "bkT1", "name": f"{Bk} - Previous Month", "modifiedTime": ROLL_MT},
+            {"id": "bkT2", "name": f"{Bk} - Previous to Previous Month", "modifiedTime": ROLL_MT}]
+def cache_rows_by_file():
+    with _gz29.open(rd.LEADS_F, "rt", encoding="utf-8") as f: return _C29(r.get("_file_id") for r in json.load(f))
+_mo29, _lo29 = rd.__dict__.get("MONTH_DROP_MIN_LEADS"), rd.__dict__.get("MONTH_DROP_RATIO")
+rd.MONTH_DROP_MIN_LEADS = 500                                     # (the real threshold is far higher; the data here is small)
+# day 0: Nov / Oct / Sep in T / T-1 / T-2
+LISTING[:] = rolling_listing()
+CONTENT["tvsT"]  = mk_rows("tvsT", "TVS", N29, 300)
+CONTENT["tvsT1"] = mk_rows("tvsT1", "TVS", O29, 1000)
+CONTENT["tvsT2"] = mk_rows("tvsT2", "TVS", S29, 1500, medium="Google", start=SEP_TVS)
+CONTENT["bkT"]   = mk_rows("bkT", "Bajaj", N29, 100)
+CONTENT["bkT1"]  = mk_rows("bkT1", "Bajaj", O29, 200)
+CONTENT["bkT2"]  = mk_rows("bkT2", "Bajaj", S29, 600, medium="Google", start=SEP_BKE)
+log, dash, man = run()
+check("day 0: Sep = 1500 TVS + 600 Bajaj", total(dash, "TVS", S29) == 1500 and total(dash, "Bajaj", S29) == 600, (total(dash, "TVS", S29), total(dash, "Bajaj", S29)))
+# day 1: the dated copies appear (same leads as T-2, saved later in the day than the rolling files)
+LISTING.append({"id": "sSepT", "name": f"{B} - Sep'26", "modifiedTime": DATED_MT})
+LISTING.append({"id": "sSepB", "name": f"{Bk} - Sep'26", "modifiedTime": DATED_MT})
+CONTENT["sSepT"] = mk_rows("sSepT", "TVS", S29, 1500, medium="Organic", start=SEP_TVS)
+CONTENT["sSepB"] = mk_rows("sSepB", "Bajaj", S29, 600, medium="Organic", start=SEP_BKE)
+log, dash, man = run()
+check("day 1: both dated copies read as new files", {"sSepT", "sSepB"} <= set(READS), READS)
+check("day 1: each lead is still counted once (Sep TVS 1500, Bajaj 600)", total(dash, "TVS", S29) == 1500 and total(dash, "Bajaj", S29) == 600, (total(dash, "TVS", S29), total(dash, "Bajaj", S29)))
+check("day 1: where the two copies disagree, the dated (static) copy is the one counted",
+      dash["brand_medium_month"].get("TVS", {}).get("Organic", {}).get(S29, 0) == 1500 and dash["brand_medium_month"].get("TVS", {}).get("Google", {}).get(S29, 0) == 0,
+      {k: v.get(S29) for k, v in dash["brand_medium_month"].get("TVS", {}).items()})
+cr = cache_rows_by_file()
+check("day 1: the cache keeps every row of every file as it was read (dated copies included)", cr["sSepT"] == 1500 and cr["sSepB"] == 600 and cr["tvsT2"] == 1500 and cr["bkT2"] == 600, dict(cr))
+check("day 1: no warnings", dash["source_warnings"] == [], dash["source_warnings"])
+# day 2: the daily job rotates the rolling files: T-2 <- Oct, T-1 <- Nov, T <- Dec
+CONTENT["tvsT2"] = mk_rows("tvsT2", "TVS", O29, 1000, start=SEP_TVS + 5_000_000)
+CONTENT["tvsT1"] = mk_rows("tvsT1", "TVS", N29, 300, start=SEP_TVS + 6_000_000)
+CONTENT["tvsT"]  = mk_rows("tvsT", "TVS", D29, 50, start=SEP_TVS + 7_000_000)
+CONTENT["bkT2"]  = mk_rows("bkT2", "Bajaj", O29, 200, start=SEP_BKE + 5_000_000)
+CONTENT["bkT1"]  = mk_rows("bkT1", "Bajaj", N29, 100, start=SEP_BKE + 6_000_000)
+CONTENT["bkT"]   = mk_rows("bkT", "Bajaj", D29, 20, start=SEP_BKE + 7_000_000)
+log, dash, man = run()
+check("day 2: the dated copies were not re-read (unchanged) ...", not ({"sSepT", "sSepB"} & set(READS)), READS)
+check("day 2: ... and September is still there: TVS 1500, Bajaj 600", total(dash, "TVS", S29) == 1500 and total(dash, "Bajaj", S29) == 600, (total(dash, "TVS", S29), total(dash, "Bajaj", S29)))
+check("day 2: Oct / Nov / Dec follow the rotation", (total(dash, "TVS", O29), total(dash, "TVS", N29), total(dash, "TVS", D29)) == (1000, 300, 50), (total(dash, "TVS", O29), total(dash, "TVS", N29), total(dash, "TVS", D29)))
+check("day 2: no month collapsed, no warnings", dash["source_warnings"] == [], dash["source_warnings"])
+# a static file whose rows are missing from the cache (restored from an older cache, or lost some other way) is read again
+rows_all = json.load(_gz29.open(rd.LEADS_F, "rt", encoding="utf-8"))
+with _gz29.open(rd.LEADS_F, "wt", encoding="utf-8") as f: json.dump([r for r in rows_all if r.get("_file_id") != "sSepB"], f)
+log, dash, man = run()
+check("rows missing from the cache: that one static file is read again", "sSepB" in READS and "sSepT" not in READS, READS)
+check("... the log says why", "missing from the cache" in log, [l for l in log.splitlines() if "sSep" in l or "Sep'26" in l][:3])
+check("... and September is whole again (Bajaj 600)", total(dash, "Bajaj", S29) == 600, total(dash, "Bajaj", S29))
+log, dash, man = run()
+check("a normal run reads no static file", set(READS) <= {"tvsT", "tvsT1", "tvsT2", "bkT", "bkT1", "bkT2"}, READS)
+# day 3: October leaves the rolling files and nobody has made a dated copy of it -> the header must say so
+CONTENT["tvsT2"] = mk_rows("tvsT2", "TVS", N29, 300, start=SEP_TVS + 6_000_000)
+CONTENT["tvsT1"] = mk_rows("tvsT1", "TVS", D29, 50, start=SEP_TVS + 7_000_000)
+CONTENT["tvsT"]  = mk_rows("tvsT", "TVS", "Jan'2027", 30, start=SEP_TVS + 8_000_000)
+log, dash, man = run()
+check("a month that loses most of its leads between two refreshes is flagged in the header",
+      any(w.startswith(f"{O29} fell from 1,200 to 200") for w in dash["source_warnings"]), dash["source_warnings"])
+check("... and only that month", len(dash["source_warnings"]) == 1, dash["source_warnings"])
+if _mo29 is None: del rd.MONTH_DROP_MIN_LEADS
+else: rd.MONTH_DROP_MIN_LEADS = _mo29
+
 print(f"\n{'='*60}\n{PASS} passed, {FAIL_N} failed")
 shutil.rmtree(TMP, ignore_errors=True)
 sys.exit(1 if FAIL_N else 0)

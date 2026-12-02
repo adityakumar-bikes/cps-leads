@@ -133,6 +133,21 @@ The pipeline tracks file IDs and `modifiedTime` in `data/manifest.json`. On each
 
 This means you can simply **add a new monthly file** to the Google Drive folder and the next pipeline run will automatically pick it up.
 
+### Rolling files, dated copies, and the cache
+
+The source team keeps three *rolling* files per brand (`<base>`, `<base> - Previous Month`, `<base> - Previous to Previous Month`) and
+rotates their contents at each month end; the month that falls off the end is saved as a *dated* file (`<base> - Sep'26`). The rolling
+files are read on every run, dated files once (again whenever their `modifiedTime` changes).
+
+* `data/all_leads.json.gz` (kept in the GitHub Actions cache, not in git) holds **every row of every file exactly as it was read**,
+  tagged with its file. Only the copy used for counting is de-duplicated (by lead id), and where a lead is in a rolling file and in a
+  dated file the dated file's copy is the one kept. (Saving the de-duplicated rows instead made a dated file lose its rows whenever the
+  rolling file holding the same leads was rotated — Sep'26 vanished from the dashboard on 2026-12-02.)
+* A dated file that the manifest says was read but that has **no rows in the cache** is read again automatically (log line:
+  "none of the … rows of '…' are in the cache").
+* If a month loses more than half of its leads between two refreshes (and held at least 20,000), the dashboard header shows a warning.
+* Tests: `python3 scripts/test_refresh_pipeline.py` simulates all of this, including the month rollover with a dated copy.
+
 ---
 
 ## Fixing Bajaj / KTM / Triumph data
