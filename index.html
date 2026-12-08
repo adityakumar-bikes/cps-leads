@@ -151,6 +151,7 @@ body.light #theme-toggle{background:rgba(255,255,255,.25);border-color:rgba(255,
 .ms-item:hover{background:var(--hover);}
 .ms-item input[type=checkbox]{accent-color:var(--hl);width:13px;height:13px;flex-shrink:0;cursor:pointer;}
 .ms-no-opts{padding:10px 14px;font-size:.78rem;color:var(--muted);}
+.ms-sub{margin-left:6px;font-size:.7rem;color:var(--muted);}
 .ms-footer{display:flex;gap:5px;padding:6px 8px;border-top:1px solid var(--border);background:var(--bg);}
 .ms-footer button{flex:1;background:transparent;border:1px solid var(--border);color:var(--muted);
                    border-radius:4px;padding:3px 5px;font-size:.73rem;cursor:pointer;transition:all .15s;}
@@ -193,6 +194,14 @@ body.light #theme-toggle{background:rgba(255,255,255,.25);border-color:rgba(255,
         <div class="ms-search-wrap"><input class="ms-search" id="ms-search-medium" placeholder="Search sources…" oninput="msFilter('medium')"></div>
         <div class="ms-list" id="ms-list-medium"></div>
         <div class="ms-footer"><button onclick="msAll('medium')">All</button><button onclick="msClear('medium')">Clear</button></div>
+      </div>
+    </div></div>
+  <div class="fg"><label title="Financial year, April to March (FY27 = Apr 2026 to Mar 2027)">FY</label>
+    <div class="ms-wrap" id="ms-wrap-fy">
+      <button class="ms-btn" id="ms-btn-fy" onclick="msToggle('fy')"><span id="ms-lbl-fy">All FY</span></button>
+      <div class="ms-drop" id="ms-drop-fy" style="display:none">
+        <div class="ms-list" id="ms-list-fy"></div>
+        <div class="ms-footer"><button onclick="msAll('fy')">All</button><button onclick="msClear('fy')">Clear</button></div>
       </div>
     </div></div>
   <div class="fg"><label>Month</label>
@@ -566,11 +575,11 @@ function pieOpts(){const tcb=chartTcB();return{responsive:true,maintainAspectRat
     datalabels:{formatter:(v,ctx)=>{const t=ctx.dataset.data.reduce((a,b)=>a+b,0);return ((v/t)*100).toFixed(1)+'%';},color:_lt()?'#1f2328':'#fff',font:{weight:'bold',size:10}}}
 };}
 // ─── Multi-Select Engine ────────────────────────────────────────────────────
-const _msAllOpts={brand:[],medium:[],month:[],bu:[],model:[],state:[]};
-const _msCurOpts={brand:[],medium:[],month:[],bu:[],model:[],state:[]};
-const _msSel={brand:new Set(),medium:new Set(),month:new Set(),bu:new Set(),model:new Set(),state:new Set()};
+const _msAllOpts={brand:[],medium:[],fy:[],month:[],bu:[],model:[],state:[]};
+const _msCurOpts={brand:[],medium:[],fy:[],month:[],bu:[],model:[],state:[]};
+const _msSel={brand:new Set(),medium:new Set(),fy:new Set(),month:new Set(),bu:new Set(),model:new Set(),state:new Set()};
 let _msOpenId=null;
-const _msLabels={brand:'All Brands',medium:'All Sources',month:'All Months',bu:'All BU',model:'All Models',state:'All States'};
+const _msLabels={brand:'All Brands',medium:'All Sources',fy:'All FY',month:'All Months',bu:'All BU',model:'All Models',state:'All States'};
 function msToggle(id){
   if(_msOpenId&&_msOpenId!==id)msClose(_msOpenId);
   const drop=document.getElementById('ms-drop-'+id);
@@ -604,24 +613,25 @@ function msRender(id){
   if(!_msCurOpts[id].length){list.innerHTML='<div class="ms-no-opts">No options</div>';return;}
   list.innerHTML=_msCurOpts[id].map(opt=>{
     const chk=_msSel[id].has(opt);
-    const lbl=(id==='brand'&&typeof PARTIAL!=='undefined'&&PARTIAL&&PARTIAL.has(opt))?opt+' ⚠️':opt;
+    const lbl=(id==='brand'&&typeof PARTIAL!=='undefined'&&PARTIAL&&PARTIAL.has(opt))?opt+' ⚠️':
+              id==='fy'?opt+' <span class="ms-sub">'+fySpan(opt,D.months_present)+'</span>':opt;
     return `<label class="ms-item"><input type="checkbox" value="${opt.replace(/"/g,'&quot;')}" ${chk?'checked':''} onchange="msToggleOpt('${id}',this.value,this.checked)">${lbl}</label>`;
   }).join('');
 }
 function msToggleOpt(id,val,checked){
   if(checked)_msSel[id].add(val);else _msSel[id].delete(val);
   msUpdateLabel(id);
-  if(id==='brand')onBrandChange();else if(id==='bu')onBUChange();else applyFilters();
+  if(id==='brand')onBrandChange();else if(id==='bu')onBUChange();else if(id==='fy')onFYChange();else applyFilters();
 }
 function msAll(id){
   _msAllOpts[id].forEach(o=>_msSel[id].add(o));
   msRender(id);msUpdateLabel(id);
-  if(id==='brand')onBrandChange();else if(id==='bu')onBUChange();else applyFilters();
+  if(id==='brand')onBrandChange();else if(id==='bu')onBUChange();else if(id==='fy')onFYChange();else applyFilters();
 }
 function msClear(id){
   _msSel[id].clear();
   msRender(id);msUpdateLabel(id);
-  if(id==='brand')onBrandChange();else if(id==='bu')onBUChange();else applyFilters();
+  if(id==='brand')onBrandChange();else if(id==='bu')onBUChange();else if(id==='fy')onFYChange();else applyFilters();
 }
 function msUpdateLabel(id){
   const n=_msSel[id].size;
@@ -643,7 +653,7 @@ function mkChart(id,type,labels,datasets,opts){
   if(!ctx)return;
   charts[id]=new Chart(ctx,{type,data:{labels,datasets},options:opts});
 }
-let fBrand=[],fMedium=[],fMonth=[],fModel=[],fBU=[],fState=[],fIMS='';
+let fBrand=[],fMedium=[],fMonth=[],fModel=[],fBU=[],fState=[],fIMS='',fFY=[];
 // ── BD vs OEM Share tab ──────────────────────────────────────────────────────
 let _oemCharts={};  // chart instances keyed by BU
 
@@ -1195,6 +1205,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
     return;
   }
   const _svView=svOnLoad();     // a saved view marked "opens on load" goes on the bar before the first draw
+  if(!_svView)applyDefaultFilters(false);   // otherwise the bar opens on the current month
   applyFilters();
   svAfterLoad(_svView);
 });
@@ -1246,6 +1257,7 @@ function populateMonthFilter(){
   } else {
     months=D.months_present;
   }
+  if(_hasF(fFY))months=fyMonthsOf(fFY,months);
   msSetOptions('month',months);
   _msSel.month=new Set(prev.filter(m=>months.includes(m)));
   msRender('month');msUpdateLabel('month');
@@ -1253,6 +1265,7 @@ function populateMonthFilter(){
 function onBrandChange(){
   fBrand=getMS('brand');
   populateBUFilter();
+  fBU=getMS('bu');                 // populateBUFilter drops BUs that don't exist for these brands
   populateMonthFilter();
   populateModelFilter();
   applyFilters();
@@ -1260,6 +1273,7 @@ function onBrandChange(){
 function onBUChange(){
   fBU=getMS('bu');
   populateBrandFilter();
+  fBrand=getMS('brand');           // populateBrandFilter drops brands that don't exist for these BUs
   populateMonthFilter();
   populateModelFilter();
   applyFilters();
@@ -1303,7 +1317,11 @@ function applyFilters(){
   _flFlagsCacheKey='';_flFlagsCache=null;
   fBrand=getMS('brand');
   fMedium=getMS('medium');
+  fFY=getMS('fy');
   fMonth=getMS('month');
+  // a Financial Year with no month ticked means all of that year's months (the month list only offers that year's months);
+  // fMonth stays the single month list every tab reads
+  if(_hasF(fFY)&&!_hasF(fMonth))fMonth=fyMonthsOf(fFY,D.months_present);
   fBU=getMS('bu');
   fModel=getMS('model');
   fState=getMS('state');
@@ -1330,7 +1348,8 @@ function applyFilters(){
   const parts=[];
   const _msBrand=getMS('brand');if(_hasF(_msBrand))parts.push('Brand: '+(_msBrand.length===1?_msBrand[0].replace(' ⚠️',''):_msBrand.length+' brands'));
   if(_hasF(fMedium))parts.push('Source: '+(fMedium.length===1?fMedium[0]:fMedium.length+' sources'));
-  if(_hasF(fMonth))parts.push('Month: '+(fMonth.length===1?fMonth[0]:fMonth.length+' months'));
+  if(_hasF(fFY))parts.push('FY: '+fFY.join(', '));
+  const _msMonth=getMS('month');if(_hasF(_msMonth))parts.push('Month: '+(_msMonth.length===1?_msMonth[0]:_msMonth.length+' months'));
   if(_hasF(fBU))parts.push('BU: '+(fBU.length===1?fBU[0]:fBU.length+' BUs'));
   if(_hasF(fModel))parts.push('Model: '+(fModel.length===1?fModel[0]:fModel.length+' models'));
   const _msState=getMS('state');if(_hasF(_msState))parts.push('State: '+(_msState.length===1?_msState[0]:_msState.length+' states'));
@@ -1341,17 +1360,66 @@ function applyFilters(){
   if(activeTab==='flags')renderFlags();
   try{svRefreshButton();}catch(e){console.error('saved views:',e);}
 }
-function resetFilters(){
-  fBrand=[];fMedium=[];fMonth=[];fBU=[];fModel=[];fState=[];fIMS='';
+// <fy-logic>
+// ─── Financial year (April to March, named for the year it ends in: Apr'2026 … Mar'2027 = FY27) and the opening month ──
+// Plain functions of their arguments, so scripts/test_fy_filter.js can drive them directly.
+const FY_MONTH_NO={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+const FY_MONTH_NAME=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fyOfMonth(m){                           // "Oct'2026" -> "FY27"; '' for anything that is not a month label
+  const p=/^([A-Za-z]{3})'(\d{4})$/.exec(String(m||''));
+  if(!p||!FY_MONTH_NO[p[1]])return '';
+  return 'FY'+String(+p[2]+(FY_MONTH_NO[p[1]]>=4?1:0)).slice(-2);
+}
+const fyList=months=>[...new Set(months.map(m=>fyOfMonth(m)).filter(Boolean))];          // the years the months fall in, in order
+const fyMonthsOf=(fys,months)=>months.filter(m=>fys.includes(fyOfMonth(m)));
+function fySpan(fy,months){                      // "Apr'25 – Mar'26": the first and last month of that year the data has
+  const ms=months.filter(m=>fyOfMonth(m)===fy),sh=m=>m.replace(/'20(\d{2})$/,"'$1");
+  return ms.length?sh(ms[0])+(ms.length>1?' – '+sh(ms[ms.length-1]):''):'';
+}
+// The month the dashboard opens on and Reset returns to: the current month in India (IST) or, when the data has none yet
+// (the first hours of a new month), the latest month it has.
+function openingMonthFor(nowMs,months){
+  const ist=new Date(nowMs+19800000);
+  const cur=FY_MONTH_NAME[ist.getUTCMonth()]+"'"+ist.getUTCFullYear();
+  return months.includes(cur)?cur:(months.length?months[months.length-1]:null);
+}
+// </fy-logic>
+let _fyPrev=new Set();       // the Financial Years ticked when the filter last changed (adding a year is told apart from removing one)
+function populateFYFilter(){
+  msSetOptions('fy',fyList(D.months_present));
+  _msSel.fy=new Set([..._msSel.fy].filter(f=>_msAllOpts.fy.includes(f)));
+  msRender('fy');msUpdateLabel('fy');
+}
+function onFYChange(){
+  const cur=getMS('fy');
+  if(cur.some(f=>!_fyPrev.has(f)))_msSel.month.clear();     // picking a year starts from all of its months, not from the month the bar was on
+  _fyPrev=new Set(cur);
+  fFY=cur;
+  populateMonthFilter();                                      // only that year's months are on offer
+  applyFilters();
+}
+// The state the dashboard opens in: every filter clear except Month, which is the current month.
+function applyDefaultFilters(render){
+  fBrand=[];fMedium=[];fFY=[];fMonth=[];fBU=[];fModel=[];fState=[];fIMS='';
   const imsSel=document.getElementById('ims-filter');if(imsSel)imsSel.value='';
-  ['brand','medium','month','bu','model','state'].forEach(id=>{_msSel[id].clear();msRender(id);msUpdateLabel(id);});
+  ['brand','medium','fy','month','bu','model','state'].forEach(id=>_msSel[id].clear());
   msSetOptions('brand',D.brands_all);
   msSetOptions('medium',D.mediums_all);
+  populateFYFilter();
   msSetOptions('month',D.months_present);
   msSetOptions('bu',Object.keys(D.by_bu||{}));
   populateModelFilter();
   msSetOptions('state',Object.keys(D.by_state||{}).sort());
-  applyFilters();
+  const om=openingMonthFor(Date.now(),D.months_present||[]);if(om)_msSel.month.add(om);
+  ['brand','medium','fy','month','bu','model','state'].forEach(id=>{msRender(id);msUpdateLabel(id);});
+  _fyPrev=new Set();
+  if(render!==false)applyFilters();
+}
+// Reset goes back to what the dashboard opens with: the view marked "opens on load" if there is one, else the current month.
+function resetFilters(){
+  _sv=svReload().S;
+  const v=svDefaultView();
+  if(v)svApplyFilters(v.f,true);else applyDefaultFilters(true);
 }
 // <saved-views-logic>
 // ─── Saved views: named top-bar filter sets, kept per browser ───────────────────────────────────────────────────
@@ -1359,8 +1427,8 @@ function resetFilters(){
 // sent anywhere. This block touches neither the page nor the filters: its functions take and return plain data, so
 // scripts/test_saved_views.js can drive them directly. The menu itself is in the <saved-views-ui> block below.
 const SV_KEY='cps-views-v1', SV_MAX=30, SV_NAME_MAX=40, SV_VAL_MAX=120, SV_LIST_MAX=500;
-const SV_IDS=['brand','medium','month','bu','model','state'];                       // the multi-select filters, in bar order
-const SV_LABEL={brand:['Brand','brands'],medium:['Source','sources'],month:['Month','months'],bu:['BU','BUs'],model:['Model','models'],state:['State','states']};
+const SV_IDS=['brand','medium','fy','month','bu','model','state'];                  // the multi-select filters, in bar order
+const SV_LABEL={brand:['Brand','brands'],medium:['Source','sources'],fy:['FY','years'],month:['Month','months'],bu:['BU','BUs'],model:['Model','models'],state:['State','states']};
 const svEmpty=()=>({views:[],def:null});
 const svEsc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const svCleanName=s=>String(s==null?'':s).replace(/\s+/g,' ').trim().slice(0,SV_NAME_MAX).trim();
@@ -1503,15 +1571,16 @@ function svCurrentFilters(){
 // other chosen filters, e.g. BU TVS beside brand Jawa, are dropped by the lists below without counting: they never selected a lead.)
 // render=false leaves the drawing to the caller (the page's own first draw).
 function svApplyFilters(f,render){
-  const full={brand:D.brands_all,medium:D.mediums_all,month:D.months_present,bu:Object.keys(D.by_bu||{}),model:Object.keys(D.by_model||{}),state:Object.keys(D.by_state||{})};
+  const full={brand:D.brands_all,medium:D.mediums_all,fy:fyList(D.months_present),month:D.months_present,bu:Object.keys(D.by_bu||{}),model:Object.keys(D.by_model||{}),state:Object.keys(D.by_state||{})};
   let gone=0;
   for(const id of SV_IDS)gone+=svKeep(f[id],full[id]).dropped;
   if(_msOpenId)msClose(_msOpenId);
   SV_IDS.forEach(id=>_msSel[id].clear());
   const ims=document.getElementById('ims-filter');if(ims)ims.value='';
-  fBrand=[];fBU=[];
+  fBrand=[];fBU=[];fFY=[];
   msSetOptions('brand',D.brands_all);
   msSetOptions('medium',D.mediums_all);
+  populateFYFilter();
   msSetOptions('month',D.months_present);
   msSetOptions('bu',Object.keys(D.by_bu||{}));
   msSetOptions('state',Object.keys(D.by_state||{}).sort());
@@ -1521,6 +1590,7 @@ function svApplyFilters(f,render){
   fBrand=getMS('brand');fBU=getMS('bu');
   populateBUFilter();populateBrandFilter();
   fBrand=getMS('brand');fBU=getMS('bu');
+  take('fy');fFY=getMS('fy');_fyPrev=new Set(fFY);            // before the month list: it only offers the chosen year's months
   populateMonthFilter();populateModelFilter();
   take('medium');take('month');take('model');take('state');
   SV_IDS.forEach(id=>{msRender(id);msUpdateLabel(id);});
@@ -1528,6 +1598,7 @@ function svApplyFilters(f,render){
   if(render!==false)applyFilters();
   return gone;
 }
+const svDefaultView=()=>_sv.views.find(x=>x.id===_sv.def)||null;      // the view marked "opens on load", if any
 const svSkipped=n=>n?` — ${n} saved selection${n>1?'s':''} no longer in the data skipped`:'';
 function svApply(id){
   const v=_sv.views.find(x=>x.id===id);if(!v)return;

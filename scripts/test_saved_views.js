@@ -17,7 +17,7 @@ let checks = 0, fails = 0;
 const ok = (c, m) => { checks++; if (!c) { fails++; if (fails < 20) console.log('FAIL', m); } };
 const J = x => JSON.stringify(x);
 const eq = (x, y, m) => ok(J(x) === J(y), m + ' | got ' + J(x) + ' want ' + J(y));
-const F = o => Object.assign({ brand: [], medium: [], month: [], bu: [], model: [], state: [], ims: '' }, o);
+const F = o => Object.assign({ brand: [], medium: [], fy: [], month: [], bu: [], model: [], state: [], ims: '' }, o);
 
 // ---- names -------------------------------------------------------------------------------------------------------------
 eq(L.svCleanName('  Jawa   Nov  '), 'Jawa Nov', 'trims and collapses spaces');
@@ -42,6 +42,11 @@ ok(L.svSig(F({ brand: ['a'] })) !== L.svSig(F({ medium: ['a'] })), 'same value i
 ok(L.svSig(F({ ims: 'Y' })) !== L.svSig(F({ ims: 'N' })) && L.svSig(F({ ims: 'Y' })) !== L.svSig(F({})), 'IMS is part of the signature');
 eq(L.svSummary(F({})), 'No filters (all data)', 'summary: nothing set');
 eq(L.svSummary(F({ brand: ['Jawa'], month: ["Nov'2026"] })), "Brand: Jawa · Month: Nov'2026", 'summary: single values');
+eq(L.svSummary(F({ fy: ['FY27'], month: ["Oct'2026", "Nov'2026"] })), 'FY: FY27 · Month: 2 months', 'summary: financial year comes before the month');
+eq(L.svSummary(F({ fy: ['FY26', 'FY27'] })), 'FY: 2 years', 'summary: several financial years');
+ok(L.svSig(F({ fy: ['FY27'] })) !== L.svSig(F({})) && L.svSig(F({ fy: ['FY27'] })) !== L.svSig(F({ month: ['FY27'] })), 'the financial year is part of the signature');
+eq(L.svSanitize({ v: 1, def: null, views: [{ id: 'old1', name: 'Saved before FY existed', f: { brand: ['TVS'], medium: [], month: ["Nov'2026"], bu: [], model: [], state: [], ims: '' }, t: 1, u: 1 }] }).views[0].f,
+   F({ brand: ['TVS'], month: ["Nov'2026"] }), 'a view saved before the FY filter existed reads back with no financial year');
 eq(L.svSummary(F({ bu: ['MC', 'PB'], model: ['a', 'b', 'c'], state: ['x'], medium: ['Google', 'Organic'], ims: 'Y' })),
   'Source: 2 sources · BU: 2 BUs · Model: 3 models · State: x · IMS: Y', 'summary: counts, order and IMS');
 eq(L.svKeep(['a', 'b', 'c'], ['c', 'a']), { kept: ['a', 'c'], dropped: 1 }, 'keep: partial');

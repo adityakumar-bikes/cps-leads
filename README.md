@@ -36,7 +36,18 @@ add up to the same total. Nothing is estimated by scaling one pre-aggregate by a
 * Encoder: `FactTable` in `scripts/refresh_data.py`; `fact_check()` reconciles it with the 1-D totals and with the Ask cube on every run
   (a mismatch becomes a warning in the page header).
 * Tests: `python3 scripts/test_refresh_pipeline.py`, `node scripts/test_fact_engine.js` (brute-force check of the engine on random
-  filter mixes), `node scripts/test_ask_filters.js` (Ask vs Actual tab), `node scripts/test_saved_views.js` (saved views, below).
+  filter mixes), `node scripts/test_ask_filters.js` (Ask vs Actual tab), `node scripts/test_saved_views.js` (saved views) and `node scripts/test_fy_filter.js`
+  (financial year + opening month, both below).
+
+### Top-bar filters: Financial year and the opening month
+
+* **FY** (in front of Month) filters by financial year, April to March, named for the year it ends in: FY27 = Apr 2026 to Mar 2027 (the
+  Ask sheet's "FY 27"). Ticking a year puts all of its months in scope and the Month list then offers only that year's months; Month
+  narrows within it. Adding another year starts again from all of its months, removing one keeps the months still on offer. Every tab
+  counts from the same month list, so a year cuts every number like any other filter.
+* **Opening month.** The bar opens on the current month (India time), or on the latest month with data if the new month has none yet, and
+  Reset returns there. A saved view marked "opens on load" wins over it, and Reset then returns to that view. Month -> Clear shows all months.
+* Code: the `<fy-logic>` block in `index.html` (plain functions) and the filter-bar code around `applyFilters()`. Test: `node scripts/test_fy_filter.js`.
 
 ### Saved views (⭐ Views, next to Apply / Reset)
 
