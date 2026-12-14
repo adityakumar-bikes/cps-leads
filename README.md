@@ -36,8 +36,8 @@ add up to the same total. Nothing is estimated by scaling one pre-aggregate by a
 * Encoder: `FactTable` in `scripts/refresh_data.py`; `fact_check()` reconciles it with the 1-D totals and with the Ask cube on every run
   (a mismatch becomes a warning in the page header).
 * Tests: `python3 scripts/test_refresh_pipeline.py`, `node scripts/test_fact_engine.js` (brute-force check of the engine on random
-  filter mixes), `node scripts/test_ask_filters.js` (Ask vs Actual tab), `node scripts/test_saved_views.js` (saved views) and `node scripts/test_fy_filter.js`
-  (financial year + opening month, both below).
+  filter mixes), `node scripts/test_ask_filters.js` (Ask vs Actual tab), `node scripts/test_saved_views.js` (saved views),
+  `node scripts/test_fy_filter.js` (financial year + opening month) and `node scripts/test_pivot.js` (Pivot tab) — the last three are described below.
 
 ### Top-bar filters: Financial year and the opening month
 
@@ -64,6 +64,28 @@ the page says how many.
 * Test: `node scripts/test_saved_views.js` drives the logic block directly (hand-written cases plus thousands of random operations
   checked against the invariants). The menu itself was checked in a browser: for random filter mixes, a re-applied view gives the
   same bar, option lists and lead counts as setting the filters by hand.
+
+### Pivot tab (🧮 Pivot)
+
+Build any table from the leads: **row fields** (one or more, nested in the order shown — e.g. Brand › Model), up to **two column
+fields**, and leads as the value or a % view (of grand total, column, row, or parent row). Fields: Brand, BU, Model, Source, Lead
+type, FY, Month, Date, State, City, Dealer, City tier (OEM). Rows sort by leads (time fields in time order) or A–Z; optional subtotals
+per group; a row filter keeps rows whose labels contain every typed word. The counts come from the same lead table and the same
+top-bar filters as every tab, so a pivot always matches the tab that shows the same cut.
+
+* **Select and export.** Select cells as in Excel — drag across cells, click a row or column heading (or the corner for all), ⌘/Ctrl
+  adds another area, Shift stretches the last one (also across pages); Esc clears, ⌘/Ctrl+A selects all, ⌘/Ctrl+C copies. The status
+  line shows the cells, rows × columns and the sum. **Export selection** writes an .xlsx with only the selected cells (the rows and
+  columns they touch, blanks elsewhere); **Export whole pivot** writes everything; **Copy selection** puts the cells on the clipboard
+  for pasting into Excel or Sheets. The workbook has a *Pivot*/*Selection* sheet (frozen headings, labels repeated on every row so it
+  can be sorted and filtered, subtotal and Grand Total rows bold, leads in Indian digit grouping, dates as real Excel dates) and an
+  *About* sheet (filters, fields, when it was exported).
+* The layout (fields, % view, sort, subtotals, rows per page) is remembered in that browser (`localStorage` key `cps-pivot-v1`).
+* Limits, with a message instead of a frozen page: 5 row fields, 2 column fields, 1,000 columns, 1,000,000 rows (Excel's sheet limit).
+* Code: `<pivot-logic>` in `index.html` (`fxPivot()` counts any number of dimensions — a grid when small, a map of the combinations
+  that occur when large — plus the table, % views, selection maths and the .xlsx writer) and `<pivot-ui>` (the tab).
+* Test: `node scripts/test_pivot.js` checks every cell, total, subtotal, row order, row filter, % view, selection and exported
+  table against a brute-force count of the raw leads for random fields and filter mixes, and opens the .xlsx files with openpyxl.
 
 ---
 

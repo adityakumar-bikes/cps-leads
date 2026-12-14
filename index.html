@@ -164,6 +164,59 @@ body.light #theme-toggle{background:rgba(255,255,255,.25);border-color:rgba(255,
          padding:3px 9px;font-size:.7rem;cursor:pointer;white-space:nowrap;flex-shrink:0;}
 .exp-btn:hover{border-color:var(--hl);color:var(--txt);}
 
+/* Pivot tab */
+.pv-ctl{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.pv-row{display:flex;align-items:flex-start;gap:10px;}
+.pv-lbl{flex:0 0 92px;font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding-top:7px;}
+.pv-lbl2{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-left:10px;}
+.pv-fields{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1;min-width:0;}
+.pv-chip{display:inline-flex;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:2px 3px;font-size:.8rem;}
+.pv-cn{padding:0 5px;font-weight:600;color:var(--txt);}
+.pv-cb{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.82rem;padding:2px 5px;border-radius:10px;line-height:1;}
+.pv-cb:hover:not(:disabled){color:var(--txt);background:var(--hover);}
+.pv-cb:disabled{opacity:.25;cursor:default;}
+.pv-x:hover:not(:disabled){color:var(--red);}
+.pv-ctl select,.pv-ps{background:var(--card);color:var(--txt);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:.8rem;cursor:pointer;outline:none;}
+.pv-ctl select:focus,.pv-ps:focus{border-color:var(--hl);}
+.pv-ctl select:disabled{opacity:.45;cursor:not-allowed;}
+.pv-mini{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:14px;padding:4px 10px;font-size:.76rem;cursor:pointer;}
+.pv-mini:hover{border-color:var(--hl);color:var(--txt);}
+.pv-chk{font-size:.8rem;color:var(--txt);display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin-left:8px;}
+.pv-chk input:disabled+*,.pv-chk:has(input:disabled){opacity:.5;cursor:not-allowed;}
+.pv-find{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 9px;color:var(--txt);font-size:.8rem;min-width:260px;outline:none;margin-left:8px;}
+.pv-find:focus{border-color:var(--hl);} .pv-find:disabled{opacity:.45;}
+.pv-none{font-size:.78rem;color:var(--muted);font-style:italic;}
+.pv-bar{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;margin:4px 0 8px;padding-top:10px;border-top:1px solid var(--border);min-height:40px;}
+.pv-info{flex:1;min-width:0;font-size:.78rem;color:var(--muted);line-height:1.55;} .pv-info b{color:var(--txt);font-weight:700;}
+.pv-i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.55em;}
+.pv-selinfo{color:var(--txt);} .pv-hint{opacity:.85;}
+.pv-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.pv-btns .exp-btn:disabled{opacity:.4;cursor:not-allowed;}
+.pv-wrap{overflow:auto;max-height:68vh;border:1px solid var(--border);border-radius:8px;background:var(--bg2);outline:none;}
+.pv-wrap:focus-visible{border-color:rgba(233,69,96,.55);}
+.pv-tbl{border-collapse:separate;border-spacing:0;font-size:.8rem;min-width:100%;user-select:none;-webkit-user-select:none;}
+.pv-tbl th,.pv-tbl td{padding:6px 11px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.pv-tbl thead th{position:sticky;top:0;z-index:2;background:var(--bg3);color:var(--muted);font-size:.7rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.3px;text-align:center;cursor:pointer;border-bottom:2px solid var(--border);}
+.pv-tbl thead th:hover{color:var(--txt);}
+.pv-tbl .pv-l{position:sticky;left:0;z-index:1;background:var(--bg2);text-align:left;max-width:340px;overflow:hidden;text-overflow:ellipsis;}
+.pv-tbl thead th.pv-l{z-index:3;background:var(--bg3);}
+.pv-tbl tbody th{font-weight:500;color:var(--txt);cursor:pointer;}
+.pv-tbl tbody th.pv-rep{color:var(--muted);opacity:.45;font-weight:400;}
+.pv-tbl tbody th.pv-l:last-of-type{border-right:1px solid var(--border);}
+.pv-tbl td{text-align:right;font-variant-numeric:tabular-nums;color:var(--txt);cursor:cell;}
+.pv-tbl td.pv-tot{font-weight:700;border-left:1px solid var(--border);}
+.pv-tbl tbody tr:hover td{background:var(--hover);}
+.pv-tbl tr.pv-k1 th,.pv-tbl tr.pv-k1 td{font-weight:700;background:var(--bg3);}
+.pv-tbl tr.pv-k2 th,.pv-tbl tr.pv-k2 td{font-weight:800;background:var(--bg3);border-top:2px solid var(--border);color:var(--txt);}
+.pv-tbl td.pv-on,.pv-tbl tbody tr:hover td.pv-on{background:rgba(233,69,96,.24);box-shadow:inset 0 0 0 1px rgba(233,69,96,.5);}
+.pv-tbl tr.pv-ron th.pv-l0{box-shadow:inset 3px 0 0 var(--hl);}
+.pv-tbl thead th.pv-on{color:var(--hl);}
+.pv-msg{padding:30px;text-align:center;color:var(--muted);font-size:.85rem;border:1px dashed var(--border);border-radius:8px;}
+.pv-pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap;}
+.pv-pager .pg-info{font-size:.78rem;color:var(--muted);}
+body.light .pv-tbl thead th{color:#1f2328;}
+body.light .pv-tbl td.pv-on,body.light .pv-tbl tbody tr:hover td.pv-on{background:rgba(233,69,96,.16);}
 </style>
 </head>
 <body>
@@ -300,6 +353,7 @@ body.light #theme-toggle{background:rgba(255,255,255,.25);border-color:rgba(255,
   <div class="tab" onclick="switchTab('oemtrend',this)">📅 BD vs OEM (Monthly)</div>
   <div class="tab" onclick="switchTab('ask',this)">🎯 Ask vs Actual</div>
   <div class="tab" onclick="switchTab('fl',this)">🚩 Flags</div>
+  <div class="tab" onclick="switchTab('pivot',this)">🧮 Pivot</div>
 </div>
 
 <div class="tc active" id="tc-overview"><div class="panel">
@@ -476,6 +530,15 @@ body.light #theme-toggle{background:rgba(255,255,255,.25);border-color:rgba(255,
     </div>
   </div>
   <div id="ask-body"></div>
+</div></div>
+<div class="tc" id="tc-pivot"><div class="panel">
+  <div style="margin-bottom:12px;font-size:.78rem;color:var(--muted);line-height:1.5">
+    Build your own table from the leads: pick the row fields (nested in the order shown) and up to two column fields. The numbers follow the filters above, like every tab.
+    To export or copy just part of it, select cells as in Excel — drag across cells, click a row or column heading, hold ⌘/Ctrl to add more areas, Shift to extend.
+  </div>
+  <div id="pv-ctl" class="pv-ctl"></div>
+  <div id="pv-bar" class="pv-bar"></div>
+  <div id="pv-body"></div>
 </div></div>
 
 <script>
@@ -1954,6 +2017,887 @@ function fxTotal(opts){
   const g=fxGroup(['medium'],opts);let t=0;for(let i=0;i<g.counts.length;i++)t+=g.counts[i];return t;
 }
 // </fact-engine>
+// <pivot-logic>
+/* ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   PIVOT TAB — the user's own table: one or more row fields (nested in the order picked), up to two column fields, and
+   leads as the value (or a % view of them). Every count comes straight from the lead table (fxPivot below) under the same
+   top-bar filters as every other tab, so a pivot's numbers always match the tab that shows the same cut.
+   Everything in this block is plain logic with no page elements, so scripts/test_pivot.js can check it against a
+   brute-force count of the raw leads.
+   ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+// ── Counting: any combination of dimensions ─────────────────────────────────────────────────────────────────────────
+// fxGroup() keeps a dense grid of every combination, which suits 1-4 small dimensions but not, say, dealer × date
+// (76,718 × 700 cells). fxPivot() counts the same leads under the same filters into a grid when that is small and into a
+// Map of the combinations that actually occur otherwise, for any number of dimensions. 'fy' (financial year) is derived
+// from the month with fyOfMonth(), the rule the FY filter uses.
+function fxEnsureFY(){
+  if(FX.col.fy)return;
+  const fyOf=FX.months.map(m=>fyOfMonth(m)||'(no month)');
+  const labels=[...new Set(fyOf)].sort();
+  const ix=new Map(labels.map((l,i)=>[l,i]));
+  const map=Uint8Array.from(fyOf,l=>ix.get(l));
+  const mon=FX.col.month,n=FX.n,fy=new Uint8Array(n);
+  for(let i=0;i<n;i++)fy[i]=map[mon[i]];
+  FX.col.fy=fy;FX.fyLabels=labels;FX.size.fy=labels.length;
+}
+const _FX_PIVOT_DENSE=4e6;           // up to this many combinations a plain array beats a Map
+const _fxPivotCache=new Map();       // filter signature + dimensions -> result (small results only)
+/* fxPivot(['brand','month']) -> {dims, sizes, labels, cells, idx, counts, total}: the `cells` combinations that have leads;
+   combination t has value index idx[t*dims.length+j] in dimension j and counts[t] leads. opts.ignore = filters to leave
+   out; opts.denseLimit overrides the grid/Map switch (tests). */
+function fxPivot(dims,opts){
+  if(!dims||!dims.length)throw new Error('fxPivot: no dimensions');
+  if(dims.includes('fy'))fxEnsureFY();
+  const mk=fxMasks(opts&&opts.ignore);
+  const dl=opts&&opts.denseLimit!=null?opts.denseLimit:_FX_PIVOT_DENSE;
+  if(_fxPivotCache.fx!==FX||_fxPivotCache.pri!==FX.priLabels){_fxPivotCache.clear();_fxPivotCache.fx=FX;_fxPivotCache.pri=FX.priLabels;}
+  const key=mk.sig+'|'+dims.join(',')+'|'+dl;
+  const hit=_fxPivotCache.get(key);
+  if(hit)return hit;
+  const n=FX.n,c=FX.col,ps=c.ps,med=c.medium,mon=c.month,okPS=mk.okPS,okMed=mk.okMed,okMon=mk.okMon;
+  const k=dims.length;
+  const cols=dims.map(d=>{if(!c[d]||FX.size[d]==null)throw new Error('fxPivot: unknown dimension '+d);return c[d];});
+  const sizes=dims.map(d=>FX.size[d]);
+  let space=1;for(const s of sizes)space*=s;
+  if(!(space<=Number.MAX_SAFE_INTEGER))throw new Error('fxPivot: '+dims.join(' × ')+' has too many combinations');
+  const mult=new Array(k);{let m=1;for(let j=k-1;j>=0;j--){mult[j]=m;m*=sizes[j];}}
+  let keys,counts;
+  if(space<=dl){
+    const grid=new Int32Array(space);
+    if(k===1){const a=cols[0];for(let i=0;i<n;i++)if(okPS[ps[i]]&okMed[med[i]]&okMon[mon[i]])grid[a[i]]++;}
+    else if(k===2){const a=cols[0],b=cols[1],nb=sizes[1];for(let i=0;i<n;i++)if(okPS[ps[i]]&okMed[med[i]]&okMon[mon[i]])grid[a[i]*nb+b[i]]++;}
+    else for(let i=0;i<n;i++){
+      if(!(okPS[ps[i]]&okMed[med[i]]&okMon[mon[i]]))continue;
+      let o=0;for(let j=0;j<k;j++)o+=cols[j][i]*mult[j];
+      grid[o]++;
+    }
+    let cells=0;for(let t=0;t<space;t++)if(grid[t])cells++;
+    keys=new Float64Array(cells);counts=new Int32Array(cells);
+    for(let t=0,o=0;t<space;t++)if(grid[t]){keys[o]=t;counts[o++]=grid[t];}
+  }else{
+    const m=new Map();
+    for(let i=0;i<n;i++){
+      if(!(okPS[ps[i]]&okMed[med[i]]&okMon[mon[i]]))continue;
+      let o=0;for(let j=0;j<k;j++)o+=cols[j][i]*mult[j];
+      m.set(o,(m.get(o)||0)+1);
+    }
+    keys=new Float64Array(m.size);counts=new Int32Array(m.size);
+    let o=0;for(const [kk,v] of m){keys[o]=kk;counts[o++]=v;}
+  }
+  const cells=keys.length,idx=new Int32Array(cells*k);
+  let total=0;
+  for(let t=0;t<cells;t++){
+    let r=keys[t];
+    for(let j=0;j<k;j++){const q=Math.floor(r/mult[j]);idx[t*k+j]=q;r-=q*mult[j];}
+    total+=counts[t];
+  }
+  const res={dims:dims.slice(),sizes,labels:dims.map(d=>d==='fy'?FX.fyLabels:_fxLabels(d)),cells,idx,counts,total};
+  if(cells<=200000){
+    _fxPivotCache.set(key,res);
+    if(_fxPivotCache.size>6)_fxPivotCache.delete(_fxPivotCache.keys().next().value);
+  }
+  return res;
+}
+
+// ── Fields ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+const PV_FIELDS=[
+  {k:'brand',n:'Brand'},{k:'bu',n:'BU'},{k:'model',n:'Model'},{k:'medium',n:'Source'},{k:'lt',n:'Lead type'},
+  {k:'fy',n:'FY'},{k:'month',n:'Month'},{k:'date',n:'Date'},{k:'state',n:'State'},{k:'city',n:'City'},
+  {k:'dealer',n:'Dealer'},{k:'pri',n:'City tier (OEM)'}
+];
+const PV_NAME=Object.fromEntries(PV_FIELDS.map(f=>[f.k,f.n]));
+const PV_TIME={fy:1,month:1,date:1};                 // fields whose natural order is time
+const PV_SHOW=[['n','Leads'],['gt','% of grand total'],['col','% of column total'],['row','% of row total'],['parent','% of parent row']];
+const PV_SORT=[['auto','Auto (dates in order, the rest by leads)'],['value','Leads, high to low'],['label','A to Z / oldest first']];
+const PV_LIMITS={rowFields:5,colFields:2,cols:1000,rows:1000000,cells:8e6};
+function pvFieldOk(k){return k in PV_NAME&&(k!=='pri'||!!(FX&&FX.priLabels));}
+
+function _pvCache(){
+  const c=FX._pv||(FX._pv={});
+  if(c.pri!==FX.priLabels){for(const k of Object.keys(c))delete c[k];c.pri=FX.priLabels;}   // tiers re-set: start over
+  return c;
+}
+function pvDealerLabel(key){            // "crm — name (city, state)"; a dealer with no city or state gets no brackets
+  if(key==='Unknown')return '(No CRM ID)';
+  const i=key.indexOf(' · '),crm=(i>=0?key.slice(0,i):key).trim();
+  const loc=(i>=0?key.slice(i+3):'').split(',').map(x=>x.trim()).filter(Boolean).join(', ');
+  const name=fxDealerName(key);
+  return (name?crm+' — '+name:crm)+(loc?' ('+loc+')':'');
+}
+// What a value of the field is called on screen and in the export, by index
+function pvLabels(dim){
+  const c=_pvCache(),key='l:'+dim;
+  if(c[key])return c[key];
+  let out;
+  if(dim==='fy'){fxEnsureFY();out=FX.fyLabels.slice();}
+  else{
+    const raw=_fxLabels(dim);
+    if(dim==='dealer')out=raw.map(pvDealerLabel);
+    else if(dim==='date')out=raw.map(l=>l||'(no date)');
+    else out=raw.map(l=>l===''||l==null?'(blank)':String(l));
+  }
+  return c[key]=out;
+}
+// Index -> the first index with the same label (two 'ROI' tiers become one row)
+function pvCanon(dim){
+  const c=_pvCache(),key='c:'+dim;
+  if(c[key])return c[key];
+  const L=pvLabels(dim),seen=new Map(),out=new Int32Array(L.length);
+  for(let i=0;i<L.length;i++){let j=seen.get(L[i]);if(j===undefined){j=i;seen.set(L[i],j);}out[i]=j;}
+  return c[key]=out;
+}
+function _pvMonthNo(l){const p=/^([A-Za-z]{3})'(\d{4})$/.exec(l);return p&&FY_MONTH_NO[p[1]]?(+p[2])*12+FY_MONTH_NO[p[1]]:Infinity;}
+// Index -> position in the field's natural order: months and dates in time order (no date last), numbers as numbers
+function pvRank(dim){
+  const c=_pvCache(),key='r:'+dim;
+  if(c[key])return c[key];
+  const L=pvLabels(dim),n=L.length,ord=Array.from({length:n},(_,i)=>i);
+  const coll=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+  let cmp;
+  if(dim==='month'){const k=L.map(_pvMonthNo);cmp=(a,b)=>(k[a]-k[b])||coll.compare(L[a],L[b])||a-b;}
+  else if(dim==='date'){const raw=_fxLabels('date');cmp=(a,b)=>((!raw[a])-(!raw[b]))||(raw[a]<raw[b]?-1:raw[a]>raw[b]?1:0)||a-b;}
+  else cmp=(a,b)=>coll.compare(L[a],L[b])||(L[a]<L[b]?-1:L[a]>L[b]?1:0)||a-b;
+  ord.sort(cmp);
+  const rank=new Int32Array(n);ord.forEach((ix,p)=>{rank[ix]=p;});
+  return c[key]=rank;
+}
+
+// ── The pivot ───────────────────────────────────────────────────────────────────────────────────────────────────────
+/* pvBuild({rows, cols, sort, sub, find}) -> the table, or {error}.
+   rows / cols = field keys; sort = 'auto' | 'value' | 'label' (rows only; columns are always in their natural order);
+   sub = subtotal rows for every outer row field; find = words that must each appear in some label of a row.
+   Display rows: kind 0 = a row of the pivot (ref = its position), 1 = a subtotal (ref = group), 2 = Grand Total (last).
+   Value columns: one per column-field combination plus Total, or just one (the leads) with no column field. */
+function pvBuild(cfg,opts){
+  const rows=(cfg.rows||[]).slice(),cols=(cfg.cols||[]).slice(),R=rows.length,C=cols.length,dims=rows.concat(cols),k=dims.length;
+  for(const d of dims)if(!pvFieldOk(d))return{error:'Unknown field: '+d};
+  if(new Set(dims).size!==k)return{error:'A field can be used only once.'};
+  let cells,idx,counts;
+  if(k){const P=fxPivot(dims,opts);cells=P.cells;idx=P.idx;counts=P.counts;}
+  else{const t=fxTotal(opts&&{ignore:opts.ignore});cells=t?1:0;idx=new Int32Array(0);counts=Int32Array.of(t);}
+  const canon=dims.map(pvCanon),rank=dims.map(pvRank);
+  const rSize=rows.map(d=>FX.size[d]),cSize=cols.map(d=>FX.size[d]);
+  const mul=s=>{const m=new Array(s.length);let x=1;for(let j=s.length-1;j>=0;j--){m[j]=x;x*=s[j];}return m;};
+  const rMult=mul(rSize),cMult=mul(cSize);
+  // row filter: every word must be in one of the row's labels
+  const words=R?String(cfg.find||'').toLowerCase().split(/\s+/).filter(Boolean):[];
+  const hits=words.map(w=>rows.map(d=>{const L=pvLabels(d),h=new Uint8Array(L.length);for(let i=0;i<L.length;i++)if(L[i].toLowerCase().includes(w))h[i]=1;return h;}));
+  const rowMap=new Map(),colMap=new Map(),rowTup=[],colTup=[],rowKey=[];
+  const tR=new Int32Array(cells),tC=new Int32Array(cells),tup=new Int32Array(Math.max(R,1));
+  for(let t=0;t<cells;t++){
+    const o=t*k;
+    let rk=0;
+    for(let j=0;j<R;j++){const v=canon[j][idx[o+j]];tup[j]=v;rk+=v*rMult[j];}
+    if(words.length){
+      let ok=true;
+      for(let w=0;w<words.length&&ok;w++){let any=false;for(let j=0;j<R;j++)if(hits[w][j][tup[j]]){any=true;break;}ok=any;}
+      if(!ok){tR[t]=-1;continue;}
+    }
+    let ck=0;
+    for(let j=0;j<C;j++)ck+=canon[R+j][idx[o+R+j]]*cMult[j];
+    let ri=rowMap.get(rk);
+    if(ri===undefined){ri=rowKey.length;rowMap.set(rk,ri);rowKey.push(rk);for(let j=0;j<R;j++)rowTup.push(tup[j]);}
+    let ci=colMap.get(ck);
+    if(ci===undefined){ci=colMap.size;colMap.set(ck,ci);for(let j=0;j<C;j++)colTup.push(canon[R+j][idx[o+R+j]]);}
+    tR[t]=ri;tC[t]=ci;
+  }
+  const nR=rowKey.length,nC=Math.max(colMap.size,C?0:1);
+  if(C&&nC>PV_LIMITS.cols)return{error:`The column fields make ${nC.toLocaleString()} columns — more than the ${PV_LIMITS.cols.toLocaleString()} a table here can show. Move a field to Rows, or narrow the filters above.`};
+  if(nR>PV_LIMITS.rows)return{error:`This pivot has ${nR.toLocaleString()} rows — more than Excel can take. Remove a row field or narrow the filters above.`};
+  if(nR*nC>PV_LIMITS.cells)return{error:`This pivot has ${nR.toLocaleString()} rows × ${nC.toLocaleString()} columns — too big to show. Remove a field or narrow the filters above.`};
+  // columns in natural order (outer field first)
+  const cOrd=Array.from({length:colMap.size},(_,i)=>i);
+  cOrd.sort((a,b)=>{for(let j=0;j<C;j++){const x=colTup[a*C+j],y=colTup[b*C+j];if(x!==y)return rank[R+j][x]-rank[R+j][y];}return 0;});
+  const cPos=new Int32Array(Math.max(colMap.size,1));cOrd.forEach((id,p)=>{cPos[id]=p;});
+  // rows: each level sorted on its own — by the leads of that group (value) or by label
+  const totById=new Float64Array(nR);
+  for(let t=0;t<cells;t++)if(tR[t]>=0)totById[tR[t]]+=counts[t];
+  const sortMode=cfg.sort||'auto';
+  const byVal=rows.map(d=>sortMode==='value'||(sortMode==='auto'&&!PV_TIME[d]));
+  const pref=rows.map((d,j)=>{
+    if(!byVal[j]||j===R-1)return null;
+    const m=new Map();for(let r=0;r<nR;r++){const pk=Math.floor(rowKey[r]/rMult[j]);m.set(pk,(m.get(pk)||0)+totById[r]);}return m;
+  });
+  const rOrd=Array.from({length:nR},(_,i)=>i);
+  rOrd.sort((a,b)=>{
+    for(let j=0;j<R;j++){
+      const x=rowTup[a*R+j],y=rowTup[b*R+j];
+      if(x===y)continue;
+      if(byVal[j]){
+        const vx=j===R-1?totById[a]:pref[j].get(Math.floor(rowKey[a]/rMult[j]));
+        const vy=j===R-1?totById[b]:pref[j].get(Math.floor(rowKey[b]/rMult[j]));
+        if(vx!==vy)return vy-vx;
+      }
+      return rank[j][x]-rank[j][y];
+    }
+    return 0;
+  });
+  const rPos=new Int32Array(Math.max(nR,1));rOrd.forEach((id,p)=>{rPos[id]=p;});
+  // values by position
+  const val=new Float64Array(nR*nC),rowTot=new Float64Array(nR),colTot=new Float64Array(nC);
+  let gt=0;
+  for(let t=0;t<cells;t++){
+    if(tR[t]<0)continue;
+    const p=rPos[tR[t]],q=C?cPos[tC[t]]:0,v=counts[t];
+    val[p*nC+q]+=v;rowTot[p]+=v;colTot[q]+=v;gt+=v;
+  }
+  const rt=new Int32Array(nR*R);              // label indices by position
+  for(let p=0;p<nR;p++){const id=rOrd[p];for(let j=0;j<R;j++)rt[p*R+j]=rowTup[id*R+j];}
+  const ct=new Int32Array(nC*C);
+  for(let p=0;p<colMap.size;p++){const id=cOrd[p];for(let j=0;j<C;j++)ct[p*C+j]=colTup[id*C+j];}
+  // groups: every run of rows that share their first j+1 labels, for each outer level j (0 .. R-2)
+  const gLevel=[],gStart=[],gEnd=[],gParent=[];
+  const open=new Array(Math.max(R-1,0)).fill(-1);
+  const rowGroup=new Int32Array(R>=2?nR:0);
+  for(let p=0;p<nR;p++){
+    let fresh=p===0;
+    for(let j=0;j<R-1;j++){
+      if(!fresh&&rt[p*R+j]!==rt[(p-1)*R+j])fresh=true;
+      if(fresh){
+        if(open[j]>=0)gEnd[open[j]]=p;
+        const g=gLevel.length;gLevel.push(j);gStart.push(p);gEnd.push(nR);gParent.push(j?open[j-1]:-1);open[j]=g;
+      }
+    }
+    if(R>=2)rowGroup[p]=open[R-2];
+  }
+  const nG=gLevel.length,W=nC+1;
+  const gSum=new Float64Array(nG*W);
+  for(let g=0;g<nG;g++){
+    const o=g*W;
+    for(let p=gStart[g];p<gEnd[g];p++){const b=p*nC;for(let q=0;q<nC;q++)gSum[o+q]+=val[b+q];gSum[o+nC]+=rowTot[p];}
+  }
+  // display rows: each pivot row, then the subtotals of the groups that end there (inner first), then Grand Total
+  const sub=!!cfg.sub&&R>=2;
+  const nD=(R?nR+(sub?nG:0):0)+1;
+  const dKind=new Int8Array(nD),dRef=new Int32Array(nD);
+  let d=0;
+  if(R){
+    const endsAt=sub?new Int32Array(nR*(R-1)).fill(-1):null;
+    if(sub)for(let g=0;g<nG;g++)endsAt[(gEnd[g]-1)*(R-1)+gLevel[g]]=g;
+    for(let p=0;p<nR;p++){
+      dKind[d]=0;dRef[d++]=p;
+      if(sub)for(let j=R-2;j>=0;j--){const g=endsAt[p*(R-1)+j];if(g>=0){dKind[d]=1;dRef[d++]=g;}}
+    }
+  }
+  dKind[d]=2;dRef[d]=0;
+  return{
+    rows,cols,R,C,nR,nC,VC:C?nC+1:1,nD,nG,val,rowTot,colTot,gt,rt,ct,
+    gLevel:Int32Array.from(gLevel),gStart:Int32Array.from(gStart),gEnd:Int32Array.from(gEnd),gParent:Int32Array.from(gParent),
+    gSum,rowGroup,dKind,dRef,sub,
+    rowLabels:rows.map(pvLabels),colLabels:cols.map(pvLabels)
+  };
+}
+// Leads in display row d, value column c (the last column is the row's Total when there are column fields)
+function pvRaw(M,d,c){
+  const kind=M.dKind[d],ref=M.dRef[d],nC=M.nC,q=M.C?c:0;
+  if(kind===0)return q<nC?M.val[ref*nC+q]:M.rowTot[ref];
+  if(kind===1)return M.gSum[ref*(nC+1)+(M.C?q:nC)];
+  return q<nC?M.colTot[q]:M.gt;
+}
+// The same column of the row's parent: its outer group, or Grand Total for the outermost level
+function pvParentRaw(M,d,c){
+  const kind=M.dKind[d],ref=M.dRef[d],nC=M.nC,q=M.C?c:0;
+  if(kind===2)return pvRaw(M,d,c);
+  const g=kind===0?(M.R>=2?M.rowGroup[ref]:-1):M.gParent[ref];
+  if(g<0)return q<nC?M.colTot[q]:M.gt;
+  return M.gSum[g*(nC+1)+(M.C?q:nC)];
+}
+// What the cell shows: leads, or a share (0..1). null = no leads (left blank, like Excel)
+function pvValue(M,d,c,show){
+  const v=pvRaw(M,d,c);
+  if(!v)return null;
+  let den;
+  switch(show){
+    case'gt':den=M.gt;break;
+    case'col':den=M.C?(c<M.nC?M.colTot[c]:M.gt):M.gt;break;
+    case'row':den=pvRaw(M,d,M.VC-1);break;
+    case'parent':den=pvParentRaw(M,d,c);break;
+    default:return v;
+  }
+  return den?v/den:null;
+}
+// Row labels of display row d, one per row field. A subtotal row reads "TVS Total" at its own level.
+function pvRowLabels(M,d){
+  const n=Math.max(M.R,1),out=new Array(n).fill(''),kind=M.dKind[d],ref=M.dRef[d];
+  if(kind===2){out[0]='Grand Total';return out;}
+  if(kind===0){for(let j=0;j<M.R;j++)out[j]=M.rowLabels[j][M.rt[ref*M.R+j]];return out;}
+  const j=M.gLevel[ref],p=M.gStart[ref];
+  for(let i=0;i<j;i++)out[i]=M.rowLabels[i][M.rt[p*M.R+i]];
+  out[j]=M.rowLabels[j][M.rt[p*M.R+j]]+' Total';
+  return out;
+}
+// Column headings: one list per column field (outer first) — just one heading when there is no column field
+function pvColHead(M,c,showName){
+  if(!M.C)return[showName||'Leads'];
+  if(c>=M.nC)return new Array(M.C).fill('Total');
+  const out=[];for(let j=0;j<M.C;j++)out.push(M.colLabels[j][M.ct[c*M.C+j]]);
+  return out;
+}
+// true when display row d starts a new group at level j (so its label shows; the rows below it repeat it)
+function pvStartsGroup(M,d,j){
+  if(M.dKind[d]!==0)return true;
+  const p=M.dRef[d];
+  if(p===0)return true;
+  for(let i=0;i<=j;i++)if(M.rt[p*M.R+i]!==M.rt[(p-1)*M.R+i])return true;
+  return false;
+}
+
+// ── Selection: a list of rectangles over (display row, value column), like ranges in Excel ─────────────────────────
+function pvNorm(q){return{r0:Math.min(q.r0,q.r1),r1:Math.max(q.r0,q.r1),c0:Math.min(q.c0,q.c1),c1:Math.max(q.c0,q.c1)};}
+function pvInSel(rects,r,c){for(const q of rects)if(r>=q.r0&&r<=q.r1&&c>=q.c0&&c<=q.c1)return true;return false;}
+// The rows (or columns) any rectangle covers, in order, without repeats
+function pvSpan(rects,a,b){
+  const iv=rects.map(q=>[q[a],q[b]]).sort((x,y)=>x[0]-y[0]),out=[];
+  let cur=null;
+  for(const [s,e] of iv){if(cur&&s<=cur[1]+1){if(e>cur[1])cur[1]=e;}else{cur=[s,e];out.push(cur);}}
+  const list=[];for(const [s,e] of out)for(let i=s;i<=e;i++)list.push(i);
+  return list;
+}
+// How many cells the rectangles cover (overlaps counted once), the rows and columns they touch, and the sum of their leads
+function pvSelInfo(M,rects,show){
+  const rs=[...new Set(rects.flatMap(q=>[q.r0,q.r1+1]))].sort((a,b)=>a-b);
+  const cs=[...new Set(rects.flatMap(q=>[q.c0,q.c1+1]))].sort((a,b)=>a-b);
+  let cells=0;
+  for(let i=0;i+1<rs.length;i++)for(let j=0;j+1<cs.length;j++)
+    if(pvInSel(rects,rs[i],cs[j]))cells+=(rs[i+1]-rs[i])*(cs[j+1]-cs[j]);
+  const rows=pvSpan(rects,'r0','r1').length,cols=pvSpan(rects,'c0','c1').length;
+  let sum=null;
+  if((show||'n')==='n'&&cells<=2e6){
+    sum=0;
+    for(const r of pvSpan(rects,'r0','r1'))for(const c of pvSpan(rects,'c0','c1'))if(pvInSel(rects,r,c))sum+=pvRaw(M,r,c);
+  }
+  return{cells,rows,cols,sum};
+}
+
+// ── The table to export / copy ──────────────────────────────────────────────────────────────────────────────────────
+/* pvGrid(M, cfg, rects) -> {head, body, kinds, ...}: head = heading rows (text); body = one array per row: the row labels
+   (text, or an Excel date number for a Date row field) then the values (leads, or a share 0..1; null = blank).
+   kinds[i] = 0 row / 1 subtotal / 2 Grand Total. rects = null for the whole pivot, else only the selected cells keep
+   their values and only the rows and columns they touch are written. Labels repeat on every row so the sheet can be
+   sorted and filtered. merges = [r0,c0,r1,c1] heading cells to merge (two column fields). */
+const _PV_EPOCH=Date.UTC(1899,11,30);
+function pvGrid(M,cfg,rects){
+  const R=M.R,nL=Math.max(R,1),show=cfg.show||'n',showName=(PV_SHOW.find(x=>x[0]===show)||PV_SHOW[0])[1];
+  const rowsIx=rects?pvSpan(rects,'r0','r1'):Array.from({length:M.nD},(_,i)=>i);
+  const colsIx=rects?pvSpan(rects,'c0','c1'):Array.from({length:M.VC},(_,i)=>i);
+  const fieldHead=R?M.rows.map(d=>PV_NAME[d]):[''];
+  const head=[],merges=[];
+  if(M.C<2){
+    head.push([...fieldHead,...colsIx.map(c=>pvColHead(M,c,showName).join(' · '))]);
+  }else{
+    const top=fieldHead.slice(),bot=fieldHead.map(()=>'');
+    fieldHead.forEach((_,j)=>merges.push([0,j,1,j]));
+    let runLab=null;
+    colsIx.forEach((c,i)=>{
+      const x=nL+i;
+      if(c>=M.nC){top.push('Total');bot.push('');merges.push([0,x,1,x]);runLab=null;return;}
+      const h=pvColHead(M,c,showName);
+      if(h[0]===runLab){top.push('');merges[merges.length-1][3]=x;}
+      else{top.push(h[0]);runLab=h[0];merges.push([0,x,0,x]);}
+      bot.push(h[1]);
+    });
+    head.push(top,bot);
+  }
+  const dateCol=R?M.rows.map(d=>d==='date'):[false];
+  const body=new Array(rowsIx.length),kinds=new Int8Array(rowsIx.length);
+  for(let i=0;i<rowsIx.length;i++){
+    const r=rowsIx[i],kind=M.dKind[r],row=pvRowLabels(M,r);
+    if(kind===0)for(let j=0;j<nL;j++)if(dateCol[j]&&/^\d{4}-\d\d-\d\d$/.test(row[j])){
+      const p=row[j].split('-');row[j]=(Date.UTC(+p[0],p[1]-1,+p[2])-_PV_EPOCH)/864e5;
+    }
+    for(const c of colsIx)row.push(rects&&!pvInSel(rects,r,c)?null:pvValue(M,r,c,show));
+    body[i]=row;kinds[i]=kind;
+  }
+  return{head,body,kinds,merges,show,labelCols:nL,headRows:head.length,rows:rowsIx.length,cols:colsIx.length};
+}
+// Tab-separated text of a grid, for pasting into Excel or Sheets
+function pvTSV(G){
+  const L=G.labelCols,pct=G.show!=='n';
+  const cell=(v,j)=>{
+    if(v==null||v==='')return '';
+    if(j<L)return typeof v==='number'?new Date(_PV_EPOCH+v*864e5).toISOString().slice(0,10):String(v).replace(/[\t\r\n]+/g,' ');
+    return pct?(Math.round(v*1000)/10).toFixed(1)+'%':String(v);
+  };
+  return G.head.map(r=>r.map(v=>String(v).replace(/[\t\r\n]+/g,' ')).join('\t'))
+    .concat(G.body.map(r=>r.map(cell).join('\t'))).join('\n');
+}
+
+// ── .xlsx writer (styled cells, several sheets, frozen headings, compressed) ───────────────────────────────────────
+// A sheet: {name, rows:[[value]], style:(i,j,v)=>style id below, widths:[n], freeze:{x,y}, merges:[[r0,c0,r1,c1]]}.
+// Values are text, numbers or null. A blank cell is written only when its style is not 0 (to keep a row's fill).
+const PVX={hdr:1,n:2,p:3,subL:4,subN:5,subP:6,gtL:7,gtN:8,gtP:9,date:10,title:11,hdrL:12,key:13,wrap:14};
+const _PVX_STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+  '<numFmts count="3"><numFmt numFmtId="164" formatCode="[&gt;=10000000]##\\,##\\,##\\,##0;[&gt;=100000]##\\,##\\,##0;##,##0"/>'+
+  '<numFmt numFmtId="165" formatCode="0.0%"/><numFmt numFmtId="166" formatCode="dd mmm yyyy"/></numFmts>'+
+  '<fonts count="3"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font>'+
+  '<font><b/><sz val="14"/><name val="Calibri"/><family val="2"/></font></fonts>'+
+  '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor indexed="64"/></patternFill></fill>'+
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill>'+
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFDDEBF7"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+  '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'+
+  '<border><left/><right/><top/><bottom style="thin"><color rgb="FF8EA9DB"/></bottom><diagonal/></border></borders>'+
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+  '<cellXfs count="15">'+
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+  '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+
+  '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+  '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+
+  '<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'+
+  '<xf numFmtId="164" fontId="1" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>'+
+  '<xf numFmtId="165" fontId="1" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>'+
+  '<xf numFmtId="0" fontId="1" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'+
+  '<xf numFmtId="164" fontId="1" fillId="4" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>'+
+  '<xf numFmtId="165" fontId="1" fillId="4" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>'+
+  '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf>'+
+  '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+  '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>'+
+  '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top"/></xf>'+
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'+
+  '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+// A pivot grid as a sheet: headings shaded, subtotal and Grand Total rows bold and shaded, leads with Indian digit grouping
+function pvGridSheet(G,name){
+  const H=G.headRows,L=G.labelCols,pct=G.show!=='n',K=G.kinds;
+  const style=(i,j,v)=>{
+    if(i<H)return j<L?PVX.hdrL:PVX.hdr;
+    const k=K[i-H];
+    if(j<L&&typeof v==='number')return PVX.date;
+    if(j<L||v==null)return k===2?PVX.gtL:k===1?PVX.subL:0;
+    return pct?(k===2?PVX.gtP:k===1?PVX.subP:PVX.p):(k===2?PVX.gtN:k===1?PVX.subN:PVX.n);
+  };
+  const rows=G.head.concat(G.body),widths=[];
+  const scan=Math.min(rows.length,H+3000);           // widths from the headings and the first rows
+  for(let i=0;i<scan;i++){
+    const r=rows[i];
+    for(let j=0;j<r.length;j++){
+      const v=r[j];if(v==null||v==='')continue;
+      let len;
+      if(typeof v==='number')len=j<L?11:pct?7:Math.round(v).toLocaleString('en-IN').length;
+      else len=String(v).length;
+      const cap=j<L?60:(i<H?24:16);
+      widths[j]=Math.max(widths[j]||(j<L?10:9),Math.min(cap,len+2));
+    }
+  }
+  return{name,rows,style,widths,freeze:{x:L,y:H},merges:G.merges};
+}
+const _pvxCol=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+const _pvxEsc=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// Worksheet XML in UTF-8 chunks (a big sheet never becomes one giant string)
+function _pvxSheetChunks(sh,first){
+  const rows=sh.rows,enc=new TextEncoder(),chunks=[];
+  let nCols=1;for(const r of rows)if(r.length>nCols)nCols=r.length;
+  if(rows.length>1048576||nCols>16384)throw new Error('Too big for one Excel sheet ('+rows.length.toLocaleString()+' rows × '+nCols+' columns).');
+  const fz=sh.freeze||{},x=fz.x||0,y=fz.y||0;
+  let pane='';
+  if(x||y){
+    const ap=x&&y?'bottomRight':y?'bottomLeft':'topRight';
+    pane='<pane'+(x?' xSplit="'+x+'"':'')+(y?' ySplit="'+y+'"':'')+' topLeftCell="'+_pvxCol(x)+(y+1)+'" activePane="'+ap+'" state="frozen"/><selection pane="'+ap+'"/>';
+  }
+  const cols=(sh.widths||[]).map((w,j)=>w?'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>':'').join('');
+  chunks.push(enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+    '<dimension ref="A1:'+_pvxCol(nCols-1)+Math.max(rows.length,1)+'"/>'+
+    '<sheetViews><sheetView workbookViewId="0"'+(first?' tabSelected="1"':'')+'>'+pane+'</sheetView></sheetViews>'+
+    '<sheetFormatPr defaultRowHeight="15"/>'+(cols?'<cols>'+cols+'</cols>':'')+'<sheetData>'));
+  const colName=[];for(let j=0;j<nCols;j++)colName.push(_pvxCol(j));
+  const style=sh.style||(()=>0);
+  let buf='';
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i],rn=i+1;let s='<row r="'+rn+'">';
+    for(let j=0;j<r.length;j++){
+      const v=r[j],st=style(i,j,v),sa=st?' s="'+st+'"':'',ref=colName[j]+rn;
+      if(v==null||v===''){if(st)s+='<c r="'+ref+'"'+sa+'/>';continue;}
+      if(typeof v==='number'&&isFinite(v))s+='<c r="'+ref+'"'+sa+'><v>'+v+'</v></c>';
+      else s+='<c r="'+ref+'"'+sa+' t="inlineStr"><is><t xml:space="preserve">'+_pvxEsc(v)+'</t></is></c>';
+    }
+    buf+=s+'</row>';
+    if(buf.length>1<<20){chunks.push(enc.encode(buf));buf='';}
+  }
+  const merges=(sh.merges||[]).filter(m=>m[0]!==m[2]||m[1]!==m[3]).map(m=>'<mergeCell ref="'+_pvxCol(m[1])+(m[0]+1)+':'+_pvxCol(m[3])+(m[2]+1)+'"/>');
+  chunks.push(enc.encode(buf+'</sheetData>'+(merges.length?'<mergeCells count="'+merges.length+'">'+merges.join('')+'</mergeCells>':'')+'</worksheet>'));
+  return chunks;
+}
+const _PVX_CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function _pvxCrc(chunks){let c=0xFFFFFFFF;for(const b of chunks)for(let i=0;i<b.length;i++)c=_PVX_CRC[(c^b[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+async function _pvxDeflate(chunks){
+  if(typeof CompressionStream==='undefined')return null;
+  try{return new Uint8Array(await new Response(new Blob(chunks).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());}
+  catch(e){return null;}
+}
+// ZIP archive as a Blob; each entry deflated when the browser can, stored otherwise
+async function _pvxZip(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  const u16=n=>[n&255,(n>>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+  for(const f of files){
+    const name=enc.encode(f.name),chunks=f.chunks;
+    let size=0;for(const b of chunks)size+=b.length;
+    const crc=_pvxCrc(chunks),z=await _pvxDeflate(chunks),useZ=!!z&&z.length<size;
+    const body=useZ?[z]:chunks,bodyLen=useZ?z.length:size;
+    const head=[...u16(20),...u16(0),...u16(useZ?8:0),...u16(0),...u16(0x21),...u32(crc),...u32(bodyLen),...u32(size),...u16(name.length),...u16(0)];
+    parts.push(new Uint8Array([0x50,0x4B,0x03,0x04,...head]),name,...body);
+    central.push(new Uint8Array([0x50,0x4B,0x01,0x02,...u16(20),...head,...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+    off+=30+name.length+bodyLen;
+  }
+  let cs=0;for(const p of central)cs+=p.length;
+  const end=new Uint8Array([0x50,0x4B,0x05,0x06,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)]);
+  return new Blob([...parts,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+async function pvXlsxBlob(sheets){
+  const enc=new TextEncoder(),names=new Set();
+  const nm=sheets.map((s,i)=>{let b=String(s.name||'Sheet'+(i+1)).replace(/[\[\]:*?\/\\]/g,'').slice(0,31)||'Sheet'+(i+1),x=b,k=2;
+    while(names.has(x.toLowerCase()))x=b.slice(0,28)+' '+(k++);names.add(x.toLowerCase());return x;});
+  const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+    sheets.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+    '<bookViews><workbookView activeTab="0"/></bookViews><sheets>'+nm.map((n,i)=>'<sheet name="'+_pvxEsc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>';
+  const wbRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+
+    '<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  const one=s=>[enc.encode(s)];
+  const files=[{name:'[Content_Types].xml',chunks:one(ct)},{name:'_rels/.rels',chunks:one(rels)},
+    {name:'xl/workbook.xml',chunks:one(wb)},{name:'xl/_rels/workbook.xml.rels',chunks:one(wbRels)},
+    {name:'xl/styles.xml',chunks:one(_PVX_STYLES)}];
+  sheets.forEach((s,i)=>files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',chunks:_pvxSheetChunks(s,i===0)}));
+  return _pvxZip(files);
+}
+// </pivot-logic>
+// <pivot-ui>
+// ─── Pivot tab on the page: field pickers, the table (paged), Excel-style selection, export and copy ─────────────────
+// The layout (fields, % view, sort, subtotals, rows per page) is remembered in this browser; the row filter is not.
+const PV_STORE='cps-pivot-v1';
+const PV_PRESETS=[
+  {n:'Brand × Month',rows:['brand'],cols:['month']},
+  {n:'Brand › Model × Source',rows:['brand','model'],cols:['medium']},
+  {n:'State › City × Brand',rows:['state','city'],cols:['brand']},
+  {n:'Dealer × Month',rows:['dealer'],cols:['month']},
+  {n:'Daily leads by brand',rows:['date'],cols:['brand']},
+  {n:'Lead type × Source',rows:['lt'],cols:['medium']}
+];
+const PV_PAGE_SIZES=[50,100,250,500,1000];
+let pvCfg=null,pvM=null,pvKey='',pvErr='',pvSel=[],pvAnchor=null,pvDrag=null,pvPage=0,pvFind='',_pvEv=false,_pvRaf=0,_pvFindT=0,_pvBusy=false;
+const _pvEsc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function pvDefaults(){return{rows:['brand'],cols:['medium'],show:'n',sort:'auto',sub:true,ps:100};}
+function pvLoadCfg(){
+  const d=pvDefaults();
+  try{
+    const s=JSON.parse(localStorage.getItem(PV_STORE)||'null');
+    if(s&&typeof s==='object'){
+      const okF=a=>Array.isArray(a)?a.filter((k,i)=>pvFieldOk(k)&&a.indexOf(k)===i):null;
+      const rows=okF(s.rows),cols=okF(s.cols);
+      if(rows)d.rows=rows.slice(0,PV_LIMITS.rowFields);
+      if(cols)d.cols=cols.filter(k=>!d.rows.includes(k)).slice(0,PV_LIMITS.colFields);
+      if(PV_SHOW.some(x=>x[0]===s.show))d.show=s.show;
+      if(PV_SORT.some(x=>x[0]===s.sort))d.sort=s.sort;
+      if(typeof s.sub==='boolean')d.sub=s.sub;
+      if(PV_PAGE_SIZES.includes(s.ps))d.ps=s.ps;
+    }
+  }catch(e){}
+  return d;
+}
+function pvSaveCfg(){try{localStorage.setItem(PV_STORE,JSON.stringify(pvCfg));}catch(e){}}
+function _pvShowName(){return(PV_SHOW.find(x=>x[0]===pvCfg.show)||PV_SHOW[0])[1];}
+function _pvSay(msg){try{svToast(msg);}catch(e){console.log(msg);}}
+
+function renderPivot(){
+  if(!FX)return;
+  if(!pvCfg)pvCfg=pvLoadCfg();
+  pvInitEvents();
+  pvRenderCtl();
+  pvRebuild(false);
+}
+// Recount when the fields, sort, subtotals, row filter or the top-bar filters changed (a new table clears the selection)
+function pvRebuild(force){
+  const key=JSON.stringify([fxMasks().sig,pvCfg.rows,pvCfg.cols,pvCfg.sort,pvCfg.sub,pvFind.trim().toLowerCase()]);
+  if(force||key!==pvKey){
+    let M;
+    try{M=pvBuild({...pvCfg,find:pvFind});}catch(e){console.error(e);M={error:String(e.message||e)};}
+    pvKey=key;pvErr=M.error||'';pvM=M.error?null:M;
+    pvSel=[];pvAnchor=null;pvDrag=null;pvPage=0;
+  }
+  pvRenderTable();
+}
+
+// ── field pickers ───────────────────────────────────────────────────────────────────────────────────────────────────
+function pvRenderCtl(){
+  const el=document.getElementById('pv-ctl');if(!el)return;
+  const used=new Set([...pvCfg.rows,...pvCfg.cols]);
+  const avail=PV_FIELDS.filter(f=>pvFieldOk(f.k)&&!used.has(f.k));
+  const other=a=>a==='rows'?'Columns':'Rows';
+  const chips=area=>pvCfg[area].map((k,i,a)=>`<span class="pv-chip">`+
+    `<button class="pv-cb" title="Move left" aria-label="Move ${PV_NAME[k]} left" onclick="pvMoveField('${area}',${i},-1)"${i?'':' disabled'}>‹</button>`+
+    `<span class="pv-cn">${_pvEsc(PV_NAME[k])}</span>`+
+    `<button class="pv-cb" title="Move right" aria-label="Move ${PV_NAME[k]} right" onclick="pvMoveField('${area}',${i},1)"${i<a.length-1?'':' disabled'}>›</button>`+
+    `<button class="pv-cb" title="Move to ${other(area)}" aria-label="Move ${PV_NAME[k]} to ${other(area)}" onclick="pvFlipField('${area}',${i})">⇄</button>`+
+    `<button class="pv-cb pv-x" title="Remove" aria-label="Remove ${PV_NAME[k]}" onclick="pvRemoveField('${area}',${i})">✕</button></span>`).join('');
+  const add=area=>{
+    const full=pvCfg[area].length>=(area==='rows'?PV_LIMITS.rowFields:PV_LIMITS.colFields);
+    return `<select class="pv-add" aria-label="Add a ${area==='rows'?'row':'column'} field" onchange="pvAddField('${area}',this.value)"${full||!avail.length?' disabled':''}>`+
+      `<option value="">＋ Add field</option>${avail.map(f=>`<option value="${f.k}">${_pvEsc(f.n)}</option>`).join('')}</select>`;
+  };
+  el.innerHTML=
+    `<div class="pv-row"><span class="pv-lbl">Rows</span><div class="pv-fields">${chips('rows')||'<span class="pv-none">none — one Grand Total row</span>'}${add('rows')}</div></div>`+
+    `<div class="pv-row"><span class="pv-lbl">Columns</span><div class="pv-fields">${chips('cols')||'<span class="pv-none">none — one column of leads</span>'}${add('cols')}`+
+      `<button class="pv-mini" onclick="pvSwapFields()" title="Rows become columns and columns become rows">⇅ Swap rows / columns</button></div></div>`+
+    `<div class="pv-row"><span class="pv-lbl">Show</span><div class="pv-fields">`+
+      `<select aria-label="Show values as" onchange="pvSetOpt('show',this.value)">${PV_SHOW.map(([k,n])=>`<option value="${k}"${pvCfg.show===k?' selected':''}>${n}</option>`).join('')}</select>`+
+      `<span class="pv-lbl2">Sort rows</span><select aria-label="Sort rows" onchange="pvSetOpt('sort',this.value)">${PV_SORT.map(([k,n])=>`<option value="${k}"${pvCfg.sort===k?' selected':''}>${n}</option>`).join('')}</select>`+
+      `<label class="pv-chk" title="${pvCfg.rows.length<2?'Needs two or more row fields':'A total row under each group'}"><input type="checkbox"${pvCfg.sub?' checked':''}${pvCfg.rows.length<2?' disabled':''} onchange="pvSetOpt('sub',this.checked)"> Subtotals</label>`+
+      `<input class="pv-find" type="search" placeholder="Filter rows — words in any row label" aria-label="Filter rows" value="${_pvEsc(pvFind)}" oninput="pvFindInput(this.value)"${pvCfg.rows.length?'':' disabled'}>`+
+    `</div></div>`+
+    `<div class="pv-row"><span class="pv-lbl">Quick start</span><div class="pv-fields">${PV_PRESETS.map((p,i)=>`<button class="pv-mini" onclick="pvPreset(${i})">${_pvEsc(p.n)}</button>`).join('')}</div></div>`;
+}
+function pvChanged(){pvSaveCfg();pvRenderCtl();pvRebuild(false);}
+function pvAddField(area,k){
+  if(!k||!pvFieldOk(k)||pvCfg.rows.includes(k)||pvCfg.cols.includes(k))return;
+  if(pvCfg[area].length>=(area==='rows'?PV_LIMITS.rowFields:PV_LIMITS.colFields))return;
+  pvCfg[area].push(k);pvChanged();
+}
+function pvRemoveField(area,i){pvCfg[area].splice(i,1);pvChanged();}
+function pvMoveField(area,i,dx){const a=pvCfg[area],j=i+dx;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];pvChanged();}
+function pvFlipField(area,i){
+  const to=area==='rows'?'cols':'rows',lim=to==='rows'?PV_LIMITS.rowFields:PV_LIMITS.colFields;
+  if(pvCfg[to].length>=lim){_pvSay(`${to==='rows'?'Rows':'Columns'} take at most ${lim} fields`);return;}
+  pvCfg[to].push(pvCfg[area].splice(i,1)[0]);pvChanged();
+}
+function pvSwapFields(){
+  if(pvCfg.rows.length>PV_LIMITS.colFields){_pvSay(`Columns take at most ${PV_LIMITS.colFields} fields — remove a row field first`);return;}
+  [pvCfg.rows,pvCfg.cols]=[pvCfg.cols,pvCfg.rows];pvChanged();
+}
+function pvSetOpt(k,v){
+  pvCfg[k]=v;pvSaveCfg();
+  if(k==='show'){pvRenderTable();return;}           // same table, other numbers: the selection stays
+  pvRenderCtl();pvRebuild(false);
+}
+function pvPreset(i){const p=PV_PRESETS[i];pvCfg.rows=p.rows.filter(pvFieldOk);pvCfg.cols=p.cols.filter(pvFieldOk);pvCfg.sort='auto';pvChanged();}
+function pvFindInput(v){clearTimeout(_pvFindT);_pvFindT=setTimeout(()=>{pvFind=v;pvRebuild(false);},250);}
+
+// ── the table ───────────────────────────────────────────────────────────────────────────────────────────────────────
+function pvRenderTable(){
+  const body=document.getElementById('pv-body');if(!body)return;
+  const M=pvM;
+  if(pvErr||!M||!M.gt){
+    body.innerHTML=`<div class="pv-msg">${pvErr?'⚠ '+_pvEsc(pvErr):`No leads match ${pvFind.trim()?'the row filter and ':''}the filters above.`}</div>`;
+    pvRenderBar();return;
+  }
+  const show=pvCfg.show,showName=_pvShowName(),nL=Math.max(M.R,1),ps=pvCfg.ps,pages=Math.max(1,Math.ceil(M.nD/ps));
+  if(pvPage>=pages)pvPage=pages-1;
+  const d0=pvPage*ps,d1=Math.min(M.nD,d0+ps);
+  const fieldNames=M.R?M.rows.map(k=>PV_NAME[k]):[''];
+  const corner=(n,j,span)=>`<th class="pv-corner pv-l pv-l${j}"${span?' rowspan="2"':''} title="Select the whole table">${_pvEsc(n)}</th>`;
+  let h='<table class="pv-tbl" id="pv-tbl"><thead>';
+  if(M.C<2){
+    h+='<tr>'+fieldNames.map((n,j)=>corner(n,j,false)).join('')+
+      Array.from({length:M.VC},(_,c)=>`<th class="pv-ch" data-c0="${c}" data-c1="${c}" title="Select this column">${_pvEsc(pvColHead(M,c,showName).join(' · '))}</th>`).join('')+'</tr>';
+  }else{
+    let r1=fieldNames.map((n,j)=>corner(n,j,true)).join(''),r2='';
+    for(let c=0;c<M.nC;){
+      const o=pvColHead(M,c)[0];let e=c;
+      while(e+1<M.nC&&pvColHead(M,e+1)[0]===o)e++;
+      r1+=`<th class="pv-ch" colspan="${e-c+1}" data-c0="${c}" data-c1="${e}" title="Select these columns">${_pvEsc(o)}</th>`;
+      for(let x=c;x<=e;x++)r2+=`<th class="pv-ch" data-c0="${x}" data-c1="${x}" title="Select this column">${_pvEsc(pvColHead(M,x)[1])}</th>`;
+      c=e+1;
+    }
+    r1+=`<th class="pv-ch" rowspan="2" data-c0="${M.nC}" data-c1="${M.nC}" title="Select this column">Total</th>`;
+    h+=`<tr>${r1}</tr><tr class="pv-h2">${r2}</tr>`;
+  }
+  h+='</thead><tbody>';
+  const fmt=v=>v==null?'':show==='n'?fmtN(v):(v*100).toFixed(1)+'%';
+  for(let d=d0;d<d1;d++){
+    const k=M.dKind[d],labs=pvRowLabels(M,d);
+    h+=`<tr class="pv-k${k}" data-r="${d}">`;
+    for(let j=0;j<nL;j++){
+      const rep=k===0&&d>d0&&!pvStartsGroup(M,d,j);       // an outer label repeated under its group's first row is shown faint
+      h+=`<th class="pv-rh pv-l pv-l${j}${rep?' pv-rep':''}" scope="row"${labs[j]?` title="${_pvEsc(labs[j])}"`:''}>${_pvEsc(labs[j])}</th>`;
+    }
+    for(let c=0;c<M.VC;c++)h+=`<td data-c="${c}"${M.C&&c===M.nC?' class="pv-tot"':''}>${fmt(pvValue(M,d,c,show))}</td>`;
+    h+='</tr>';
+  }
+  h+='</tbody></table>';
+  const pager=pages>1||M.nD>PV_PAGE_SIZES[0]?`<div class="pv-pager">`+
+    `<span class="pg-info">Rows ${fmtN(d0+1)}–${fmtN(d1)} of ${fmtN(M.nD)}</span>`+
+    `<button class="pg-btn" onclick="pvGoPage(-1)"${pvPage?'':' disabled'}>‹ Prev</button>`+
+    `<span class="pg-info">Page ${fmtN(pvPage+1)} of ${fmtN(pages)}</span>`+
+    `<button class="pg-btn" onclick="pvGoPage(1)"${pvPage<pages-1?'':' disabled'}>Next ›</button>`+
+    `<select class="pv-ps" aria-label="Rows per page" onchange="pvSetPageSize(+this.value)">${PV_PAGE_SIZES.map(n=>`<option value="${n}"${n===ps?' selected':''}>${n} rows / page</option>`).join('')}</select></div>`:'';
+  body.innerHTML=`<div class="pv-wrap" id="pv-wrap" tabindex="0" aria-label="Pivot table. Drag across cells to select them; Escape clears, Ctrl or Command + A selects all, + C copies.">${h}</div>${pager}`;
+  pvSticky();pvPaint();
+}
+// Row labels stay in view when scrolling sideways, the second heading row sits under the first
+function pvSticky(){
+  const t=document.getElementById('pv-tbl');if(!t||!pvM)return;
+  let st=document.getElementById('pv-sticky-css');
+  if(!st){st=document.createElement('style');st.id='pv-sticky-css';document.head.appendChild(st);}
+  const row=t.tBodies[0]&&t.tBodies[0].rows[0];if(!row){st.textContent='';return;}
+  let left=0,css='';
+  for(let j=0;j<Math.max(pvM.R,1);j++){css+=`#pv-tbl .pv-l${j}{left:${left}px}`;left+=row.cells[j].getBoundingClientRect().width;}
+  if(t.tHead.rows.length>1)css+=`#pv-tbl thead tr.pv-h2 th{top:${t.tHead.rows[0].getBoundingClientRect().height}px}`;
+  st.textContent=css;
+}
+function pvGoPage(dx){pvPage+=dx;pvRenderTable();const w=document.getElementById('pv-wrap');if(w)w.scrollTop=0;}
+function pvSetPageSize(n){if(!PV_PAGE_SIZES.includes(n))return;pvCfg.ps=n;pvSaveCfg();pvPage=0;pvRenderTable();}
+
+// ── selection ───────────────────────────────────────────────────────────────────────────────────────────────────────
+function pvPaint(){
+  const t=document.getElementById('pv-tbl');
+  if(t&&pvM){
+    const S=pvSel;
+    for(const tr of t.tBodies[0].rows){
+      const r=+tr.dataset.r;let any=false;
+      for(const td of tr.cells){
+        if(td.tagName!=='TD')continue;
+        const on=S.length>0&&pvInSel(S,r,+td.dataset.c);
+        if(on!==td.classList.contains('pv-on'))td.classList.toggle('pv-on',on);
+        any=any||on;
+      }
+      tr.classList.toggle('pv-ron',any);
+    }
+    for(const th of t.tHead.querySelectorAll('th[data-c0]')){
+      const c0=+th.dataset.c0,c1=+th.dataset.c1;
+      th.classList.toggle('pv-on',S.some(q=>q.c0<=c1&&q.c1>=c0));
+    }
+  }
+  pvRenderBar();
+}
+function pvPaintSoon(){if(_pvRaf)return;_pvRaf=requestAnimationFrame(()=>{_pvRaf=0;pvPaint();});}
+function pvRenderBar(){
+  const el=document.getElementById('pv-bar');if(!el)return;
+  const M=pvM,has=!!(M&&M.gt&&!pvErr),sel=has&&pvSel.length>0;
+  let l1='',l2='';
+  if(has){
+    const nr=M.R?M.nR:1;
+    l1=`<b>${fmtN(nr)}</b> row${nr===1?'':'s'}${M.sub&&M.nG?` + ${fmtN(M.nG)} subtotal${M.nG===1?'':'s'}`:''} × <b>${fmtN(M.VC)}</b> column${M.VC===1?'':'s'} · <b>${fmtN(M.gt)}</b> leads`;
+    if(sel){
+      const s=pvSelInfo(M,pvSel,pvCfg.show);
+      l2=`<span class="pv-selinfo">Selected <b>${fmtN(s.cells)}</b> cell${s.cells===1?'':'s'} in ${fmtN(s.rows)} row${s.rows===1?'':'s'} × ${fmtN(s.cols)} column${s.cols===1?'':'s'}`+
+        `${s.sum!=null?` · Sum <b>${fmtN(s.sum)}</b>`:''}</span>`;
+    }else l2=`<span class="pv-hint">Nothing selected — drag across cells or click a heading</span>`;
+  }
+  const tip=t=>_pvEsc(t.replace(/<[^>]+>/g,''));
+  el.innerHTML=`<div class="pv-info"><div class="pv-i" title="${tip(l1)}">${l1}</div><div class="pv-i" title="${tip(l2)}">${l2}</div></div><div class="pv-btns">`+
+    `<button class="exp-btn" onclick="pvCopy()"${sel?'':' disabled'} title="Copy the selected cells to paste into Excel or Google Sheets (⌘/Ctrl+C)">⧉ Copy selection</button>`+
+    `<button class="exp-btn" onclick="pvExport(true)"${sel?'':' disabled'} title="Excel file with only the selected cells">⬇ Export selection</button>`+
+    `<button class="exp-btn" onclick="pvExport(false)"${has?'':' disabled'} title="Excel file with the whole pivot">⬇ Export whole pivot</button>`+
+    `<button class="exp-btn" onclick="pvClearSel()"${sel?'':' disabled'}>Clear selection</button></div>`;
+}
+function pvClearSel(){pvSel=[];pvAnchor=null;pvPaint();}
+function pvInitEvents(){
+  if(_pvEv)return;
+  const body=document.getElementById('pv-body');if(!body)return;
+  _pvEv=true;
+  body.addEventListener('mousedown',pvOnDown);
+  body.addEventListener('keydown',pvOnKey);
+  document.addEventListener('mousemove',pvOnMove);
+  document.addEventListener('mouseup',()=>{pvDrag=null;});
+  window.addEventListener('resize',()=>{if(activeTab==='pivot')pvSticky();});
+}
+// What a mouse event is over: a value cell, a row heading, a column heading or the corner
+function pvHit(target){
+  const el=target&&target.closest?target.closest('td[data-c],th.pv-rh,th[data-c0],th.pv-corner'):null;
+  const t=document.getElementById('pv-tbl');
+  if(!el||!t||!t.contains(el))return null;
+  if(el.tagName==='TD')return{k:'cell',r:+el.parentNode.dataset.r,c:+el.dataset.c};
+  if(el.classList.contains('pv-rh'))return{k:'row',r:+el.parentNode.dataset.r};
+  if(el.dataset.c0!=null)return{k:'col',c0:+el.dataset.c0,c1:+el.dataset.c1};
+  return{k:'all'};
+}
+function pvRectOf(a,b){
+  const last=pvM.nD-1,lc=pvM.VC-1;
+  if(b.k==='cell')return pvNorm({r0:a.r,c0:a.c,r1:b.r,c1:b.c});
+  if(b.k==='row')return pvNorm({r0:a.r,c0:0,r1:b.r,c1:lc});
+  if(b.k==='col')return{r0:0,c0:Math.min(a.c0,b.c0),r1:last,c1:Math.max(a.c1,b.c1)};
+  return{r0:0,c0:0,r1:last,c1:lc};
+}
+function pvOnDown(e){
+  if(e.button!==0||!pvM)return;
+  const h=pvHit(e.target);if(!h)return;
+  e.preventDefault();
+  const w=document.getElementById('pv-wrap');if(w)w.focus({preventScroll:true});
+  if(e.shiftKey&&pvAnchor&&pvAnchor.k===h.k&&pvSel.length){
+    pvSel[pvSel.length-1]=pvRectOf(pvAnchor,h);         // Shift: stretch the last area to here
+  }else{
+    pvAnchor=h;
+    const q=pvRectOf(h,h);
+    pvSel=(e.metaKey||e.ctrlKey)?[...pvSel,q]:[q];         // ⌘/Ctrl: one more area
+  }
+  pvDrag={k:h.k};
+  pvPaintSoon();
+}
+function pvOnMove(e){
+  if(!pvDrag||!pvM||!pvAnchor)return;
+  if(!(e.buttons&1)){pvDrag=null;return;}
+  const h=pvHit(e.target);
+  if(!h||h.k!==pvDrag.k||h.k==='all')return;
+  const q=pvRectOf(pvAnchor,h),p=pvSel[pvSel.length-1];
+  if(p&&p.r0===q.r0&&p.r1===q.r1&&p.c0===q.c0&&p.c1===q.c1)return;
+  pvSel[pvSel.length-1]=q;
+  pvPaintSoon();
+}
+function pvOnKey(e){
+  if(!pvM)return;
+  const mod=e.metaKey||e.ctrlKey,k=(e.key||'').toLowerCase();
+  if(e.key==='Escape'&&pvSel.length){pvClearSel();e.preventDefault();}
+  else if(mod&&k==='a'){pvAnchor={k:'all'};pvSel=[{r0:0,c0:0,r1:pvM.nD-1,c1:pvM.VC-1}];pvPaint();e.preventDefault();}
+  else if(mod&&k==='c'&&pvSel.length){pvCopy();e.preventDefault();}
+}
+
+// ── copy and export ─────────────────────────────────────────────────────────────────────────────────────────────────
+async function pvCopy(){
+  if(!pvM||!pvSel.length)return;
+  const G=pvGrid(pvM,pvCfg,pvSel),txt=pvTSV(G);
+  let done=false;
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);done=true;}}catch(e){}
+  if(!done){
+    const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);ta.select();try{done=document.execCommand('copy');}catch(e){}ta.remove();
+  }
+  _pvSay(done?`Copied ${fmtN(G.rows)} row${G.rows===1?'':'s'} × ${fmtN(G.cols)} column${G.cols===1?'':'s'} — paste into Excel or Google Sheets`:'Could not copy here — use Export selection instead');
+  const w=document.getElementById('pv-wrap');if(w)w.focus({preventScroll:true});
+}
+function pvFileName(selOnly){
+  const part=a=>a.map(k=>PV_NAME[k].replace(/[^A-Za-z0-9]+/g,'')).join('-');
+  const ist=new Date(Date.now()+19800000).toISOString().slice(0,10);
+  const r=pvCfg.rows.length?part(pvCfg.rows):'Total',c=pvCfg.cols.length?'_by_'+part(pvCfg.cols):'';
+  return `CPS_Pivot_${r}${c}${pvCfg.show!=='n'?'_pct':''}${selOnly?'_selection':''}_${ist}.xlsx`;
+}
+function pvAboutSheet(G,selOnly){
+  const M=pvM,filt=(document.getElementById('filter-label')?.textContent||'').replace(/^🔍\s*/,'').trim();
+  const rows=[
+    ['Bike CPS Lead Delivery Dashboard — Pivot'],[],
+    ['Exported',typeof _dNowIST==='function'?_dNowIST():new Date().toString()],
+    ['Data refreshed',D.deployed_at||''],
+    ['Filters',filt||'None — all leads'],
+    ['Rows',M.R?M.rows.map(k=>PV_NAME[k]).join(' › '):'(none)'],
+    ['Columns',M.C?M.cols.map(k=>PV_NAME[k]).join(' › '):'(none)'],
+    ['Values',_pvShowName()],
+    ['Row order',(PV_SORT.find(x=>x[0]===pvCfg.sort)||PV_SORT[0])[1]],
+    ['Subtotals',M.sub?'Yes':'No']
+  ];
+  if(pvFind.trim())rows.push(['Row filter',pvFind.trim()]);
+  rows.push(['Part exported',selOnly?`The selected cells: ${G.rows.toLocaleString('en-IN')} rows × ${G.cols.toLocaleString('en-IN')} columns (cells outside the selection are blank)`:
+    `The whole pivot: ${G.rows.toLocaleString('en-IN')} rows × ${G.cols.toLocaleString('en-IN')} columns`]);
+  rows.push(['Leads in the pivot',M.gt],[],['Leads are counted from the same lead table as every tab of the dashboard, under the filters above.']);
+  return{name:'About',rows,widths:[24,100],style:(i,j,v)=>i===0?PVX.title:typeof v==='number'?PVX.n:j===0&&rows[i].length>1?PVX.key:PVX.wrap};
+}
+async function pvExport(selOnly){
+  if(!pvM||_pvBusy||(selOnly&&!pvSel.length))return;
+  _pvBusy=true;
+  _pvSay('Preparing the Excel file…');
+  await new Promise(r=>setTimeout(r,40));                      // let the message show before the work starts
+  try{
+    const G=pvGrid(pvM,pvCfg,selOnly?pvSel:null);
+    const blob=await pvXlsxBlob([pvGridSheet(G,selOnly?'Selection':'Pivot'),pvAboutSheet(G,selOnly)]);
+    const name=pvFileName(selOnly),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    _pvSay(`Downloaded ${name}`);
+  }catch(e){console.error(e);_pvSay('Export failed: '+(e.message||e));}
+  finally{_pvBusy=false;}
+}
+// </pivot-ui>
 
 function _monthsSel(){
   return _hasF(fMonth)?D.months_present.filter(m=>fMonth.includes(m)):D.months_present;
@@ -2025,6 +2969,7 @@ function renderTab(name){
   else if(name==='fl'){flPage=0;renderFlags();}
   else if(name==='oemtrend')renderOEMTrend();
   else if(name==='ask')renderAsk();
+  else if(name==='pivot')renderPivot();
   // admin tab has no render fn — live Firestore listener keeps it current
 }
 function filteredLtTotals(){
