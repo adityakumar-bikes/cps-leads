@@ -27,7 +27,7 @@ const code = [
   pick('function _toggleAskBrand(', 'function _askModelDayActual('),   // model families, the model table
   pick('function _computeAskData(', 'function _askScorecardTableXml('),   // the report data (alert lists)
   pick('function _askModelDayActual(', '</script>'),   // day-level helpers + the Daily Trend table
-  ';globalThis.__api={_askActuals,_askUseCube,_askNoAch,_askFilterNote,_askFilterText,_askCubeIdx,_askExtraFilters,_askNoAskBrands,_askNoAskNote,_askFoldNoAsk,_askOtherGroups,_askOtherDayGroups,_askRowDaySrc,_askPickSrc,_askModelDailyTable,_ASK_DAY_SRCS,_askFamilyOf,_askClub,_askModelRows,_askModelItems,_askModelRowHtml,_askModelTable,_askModelExportRows,_askRowMetrics,_askRecent,_askProjLeads,_askProjPct,_askBrandModels,_askAlertLists,_computeAskData,_askPickMonth};',
+  ';globalThis.__api={_askActuals,_askUseCube,_askNoAch,_askFilterNote,_askFilterText,_askCubeIdx,_askExtraFilters,_askNoAskBrands,_askNoAskNote,_askFoldNoAsk,_askOtherGroups,_askOtherDayGroups,_askRowDaySrc,_askPickSrc,_askModelDailyTable,_ASK_DAY_SRCS,_askFamilyOf,_askClub,_askModelRows,_askModelItems,_askModelRowHtml,_askModelTable,_askModelExportRows,_askRowMetrics,_askRecent,_askProjLeads,_askProjPct,_askBrandModels,_askAlertLists,_computeAskData,_askPickMonth,_askPickMonths,_askAskOf,_askAskGaps,_askKeyOf,_askKeyLabel,_askKeyFile,_askMonthsOf,_askDaysElapsed,_askDaysInMonth,_askRunningMonth,_askModelMonthlyRows,_askModelMonthlyTable};',
 ].join('\n');
 
 // ── synthetic data ────────────────────────────────────────────────────────────────────────
@@ -628,6 +628,91 @@ console.log('\n== The month the Ask tab opens on, and the months it lists ==');
   check('a Month filter on months that have no Ask falls back to the latest month with leads', pick(["Jan'2026"], undefined, true), "Oct'2026");
   check('when no Ask month has lead data at all, the last Ask month is used', A._askPickMonth(["Nov'2026", "Dec'2026"], PRES, [], undefined, true), "Dec'2026");
   check('an empty drop-down choice is handled (nothing selected yet, filter unchanged)', pick([], '', false), "Oct'2026");
+}
+
+console.log('\n== Several months at once (Ask vs Actual month multi-select) ==');
+{
+  // Sep + Oct: Sep has an Ask for TVS only (one model entered as a lump 'Paid'), Oct for TVS and Hero; Oct runs to the 3rd.
+  const D4 = JSON.parse(JSON.stringify(D));
+  D4.ask_data["Sep'2026"] = {TVS: {'TVS iQube': {t: 700, o: 300, g: 0, f: 0, p: 250}, 'TVS Raider': {t: 600, o: 200, g: 150, f: 100, p: 0}}};
+  D4.brand_date_range = {TVS: {max: '10/03/2026'}, Hero: {max: '10/02/2026'}};
+  const ctx4 = {console, D: D4, MCOL, fState: [], fBU: [], fModel: [], fMedium: [], fBrand: [], fMonth: [], fIMS: ''};
+  vm.createContext(ctx4); vm.runInContext(code, ctx4);
+  const G = ctx4.__api;
+  const S = "Sep'2026", O = "Oct'2026", K = "Sep'2026|Oct'2026";
+  const set4 = (f) => { ctx4.fBrand = f.brand || []; ctx4.fState = f.state || []; ctx4.fBU = f.bu || []; ctx4.fModel = f.model || []; ctx4.fMedium = f.medium || []; ctx4.fIMS = ''; };
+  const addObj = (a, b) => { const o = {...a}; for (const k in b) o[k] = (o[k] || 0) + b[k]; return o; };
+
+  check('period key: months sorted oldest first, duplicates dropped', [G._askKeyOf([O, S, O]), G._askKeyOf([O]), G._askMonthsOf(K)], [K, O, [S, O]]);
+  check('period labels', [G._askKeyLabel(O), G._askKeyLabel(K), G._askKeyLabel("Aug'2026|Oct'2026"), G._askKeyLabel("Nov'2026|Dec'2026|Jan'2027")],
+        [O, "Sep'2026 – Oct'2026 (2 months)", "Aug'2026, Oct'2026", "Nov'2026 – Jan'2027 (3 months)"]);
+  check('file names carry no apostrophe or bar', [G._askKeyFile(O), G._askKeyFile(K), G._askKeyFile("Aug'2026|Oct'2026")], ['Oct-2026', 'Sep-2026_to_Oct-2026', 'Aug-2026_Oct-2026']);
+
+  const askM = G._askAskOf(K);
+  check('the Ask of a period is the sum of its months', [askM.TVS['TVS iQube'].t, askM.TVS['TVS iQube'].o, askM.TVS['TVS Raider'].t, askM.Hero['Hero Glamour'].t], [1700, 700, 1400, 500]);
+  check('paid is summed month by month (Sep lump Paid 250 + Oct Google+FB 500; Raider 250 + 500)', [G._askAskOf(K).TVS['TVS iQube'].paid, askM.TVS['TVS Raider'].paid], [750, 750]);
+  check('one month: the sheet entry itself, untouched', G._askAskOf(O) === D4.ask_data[O], true);
+  check('brands whose Ask is missing for some selected months', G._askAskGaps(K, ['TVS', 'Hero']), [{brand: 'Hero', months: [O]}]);
+  check('no gaps reported for a single month', G._askAskGaps(O, ['TVS', 'Hero']), []);
+
+  check('days of a period: Sep 30/30 + Oct 3/31', [G._askDaysInMonth(K), G._askDaysElapsed(K), G._askRunningMonth(K), G._askRunningMonth(S)], [61, 33, O, null]);
+
+  for (const [label, f] of [['no filter', {}], ['Source', {medium: ['Google', 'Whatsapp']}], ['State', {state: ['Maharashtra']}],
+                            ['BU', {bu: ['UB']}], ['Model', {model: ['TVS Raider', 'TVS iQube S']}], ['State + Source', {state: ['Bihar', 'Karnataka'], medium: ['Organic']}]]) {
+    set4(f);
+    const P = G._askActuals(K), P1 = G._askActuals(S), P2 = G._askActuals(O);
+    const bs = brute(f, S), bo = brute(f, O);
+    check(`${label}: cube mode the same as for each month alone`, [P.cube, G._askNoAch(K)], [P1.cube, G._askNoAch(O)]);
+    check(`${label}: brand totals = Sep + Oct by brute force`, ['TVS', 'Hero'].map((b) => P.brand(b)), ['TVS', 'Hero'].map((b) => addObj(bs.brand[b], bo.brand[b])));
+    check(`${label}: model totals and splits = Sep + Oct`, MODELS.map((m) => [P.leadModel(m), P.splitOf(m)]), MODELS.map((m) => [bs.model[m] + bo.model[m], addObj(bs.split[m], bo.split[m])]));
+    check(`${label}: Ask-row Actuals = Sep + Oct`, ['TVS iQube', 'TVS Raider', 'Hero Glamour'].map((m) => [P.askRow(m), P.askRowSplit(m)]),
+          ['TVS iQube', 'TVS Raider', 'Hero Glamour'].map((m) => [P1.askRow(m) + P2.askRow(m), addObj(P1.askRowSplit(m), P2.askRowSplit(m))]));
+    check(`${label}: every day of both months goes to its own month`, MODELS.map((m) => DATES.filter(Boolean).map((dt) => P.day([m], dt))),
+          MODELS.map((m) => DATES.filter(Boolean).map((dt) => (dt.startsWith('2026-09') ? bs : bo).day[m][dt])));
+    for (const b of ['TVS', 'Hero']) {
+      const R = G._askModelRows(P, b, K, 33);
+      const rowsSum = [...R.askRows, ...R.noAskRows].reduce((s, r) => s + r.act, 0);
+      check(`${label}: ${b} model rows add up to the brand's Actual`, rowsSum, P.brand(b).total);
+      const MR = G._askModelMonthlyRows(R.visible, K, b);
+      check(`${label}: ${b} monthly trend — each month column adds up to that month's brand Actual, each row to the model table`,
+            [MR.reduce((s, r) => s + r.cells[0].act, 0), MR.reduce((s, r) => s + r.cells[1].act, 0),
+             MR.every((r) => r.total === [...R.askRows, ...R.noAskRows].find((x) => x.name === r.model).act)],
+            [bs.brand[b].total, bo.brand[b].total, true]);
+    }
+    const rc = G._askRecent(P, ['TVS iQube', 'TVS Raider'], K, 33), rc2 = G._askRecent(P2, ['TVS iQube', 'TVS Raider'], O, 3);
+    check(`${label}: the run rate of a period is the running month's (Oct, 3 days)`, rc, rc2);
+  }
+  set4({state: ['Maharashtra']});
+  check('a period reaching outside the cube is not filtered (all months or none)', [G._askUseCube("Aug'2026|Sep'2026"), G._askUseCube(K)], [false, true]);
+  set4({});
+  {
+    const d = G._computeAskData(K);
+    const bs = brute({}, S), bo = brute({}, O);
+    check('report data: Ask = both months of TVS + Oct of Hero; Actual = every lead of both brands in both months',
+          [d.grandAsk, d.grandAct, d.isPartial, d.daysElapsed, d.totalDays, d.pacePct],
+          [1300 + 1800 + 500, ['TVS', 'Hero'].reduce((s, b) => s + bs.brand[b].total + bo.brand[b].total, 0), true, 33, 61, 54]);
+    const html = G._askModelMonthlyTable(G._askModelRows(G._askActuals(K), 'TVS', K, 33).visible, K, 'TVS');
+    check('the model table under a period shows a monthly trend, not a daily one', [html.includes('Monthly Trend'), html.includes("Sep'26"), html.includes("Oct'26"), html.includes('3/31d')], [true, true, true, true]);
+  }
+  check('report data: Paid Ask uses each month\'s own paid (Sep lump 250 + 250, Oct Google+FB 500 + 500, Hero Oct 300)', G._computeAskData(K).grandPaidAsk, 250 + 250 + 500 + 500 + 300);
+  {
+    // a model with no Ask that has leads in Oct only must still get its row (the union of the months' models)
+    const D5 = JSON.parse(JSON.stringify(D4));
+    D5.model_month['TVS Star City Plus'][S] = 0;
+    for (const e of MEDIA) D5.model_medium_month['TVS Star City Plus'][e][S] = 0;
+    const ctx5 = {console, D: D5, MCOL, fState: [], fBU: [], fModel: [], fMedium: [], fBrand: [], fMonth: [], fIMS: ''};
+    vm.createContext(ctx5); vm.runInContext(code, ctx5);
+    const P5 = ctx5.__api._askActuals(K);
+    const cov = new Set(['TVS iQube', 'TVS iQube S', 'TVS iQube ST', 'TVS Raider']);
+    check('a no-Ask model with leads in only the later month still gets its row', [P5.otherModels('TVS', cov), P5.leadModel('TVS Star City Plus')],
+          [['TVS Star City Plus'], D5.model_month['TVS Star City Plus'][O]]);
+  }
+  const ASKM = ["Aug'2026", "Sep'2026", "Oct'2026", "Nov'2026"], PRES = ["Aug'2026", "Sep'2026", "Oct'2026"];
+  const pm = (f, cur, ch) => G._askPickMonths(ASKM, PRES, f, cur, ch);
+  check('months picked: the user\'s pick is kept while the Month filter is unchanged', pm(["Oct'2026"], ["Aug'2026", "Sep'2026"], false), ["Aug'2026", "Sep'2026"]);
+  check('...a changed Month filter re-picks: every filtered month with an Ask (an FY filter -> the year)', pm(["Aug'2026", "Sep'2026", "Oct'2026", "Nov'2026", "Dec'2026"], ["Aug'2026"], true), ASKM);
+  check('...no Month filter -> the latest month with leads', pm([], null, true), ["Oct'2026"]);
+  check('...a stale pick (a month no longer offered) falls back', pm([], ["Jul'2026", "Aug'2026"], false), ["Oct'2026"]);
 }
 
 console.log(`\n${'='.repeat(60)}\n${pass} passed, ${fail} failed`);

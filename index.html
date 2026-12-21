@@ -160,6 +160,20 @@ body.light #theme-toggle{background:rgba(255,255,255,.25);border-color:rgba(255,
            font-weight:700;vertical-align:middle;margin-left:3px;}
 .ctitle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
 .ctitle-row .ctitle{margin-bottom:0;}
+.ask-mp{position:relative;}
+.ask-mp-btn{background:var(--card);color:var(--txt);border:1px solid var(--border);border-radius:6px;padding:7px 14px;font-size:.88rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+.ask-mp-btn:hover{border-color:var(--hl);}
+.ask-mp-panel{position:absolute;top:calc(100% + 4px);left:0;z-index:50;min-width:290px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);}
+.ask-mp-quick{display:flex;flex-wrap:wrap;gap:5px;padding:8px;border-bottom:1px solid var(--border);}
+.ask-mp-quick .pg-btn{padding:3px 9px;font-size:.74rem;}
+.ask-mp-list{max-height:300px;overflow-y:auto;padding:4px 0;}
+.ask-mp-item{display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:.84rem;cursor:pointer;}
+.ask-mp-item:hover{background:var(--hover);}
+.ask-mp-fy{margin-left:auto;font-size:.7rem;color:var(--muted);}
+.ask-mp-only{font-size:.72rem;color:var(--hl);text-decoration:none;visibility:hidden;}
+.ask-mp-item:hover .ask-mp-only{visibility:visible;}
+.ask-mp-foot{display:flex;align-items:center;gap:6px;padding:8px;border-top:1px solid var(--border);}
+.ask-mp-foot .pg-btn{padding:4px 12px;font-size:.78rem;}
 .tr-seg{display:flex;gap:0;} .tr-seg .pg-btn{padding:3px 10px;font-size:.72rem;border-radius:0;} .tr-seg .pg-btn:first-child{border-radius:5px 0 0 5px;} .tr-seg .pg-btn:last-child{border-radius:0 5px 5px 0;margin-left:-1px;}
 .tr-note{font-size:.7rem;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .tr-note a{color:var(--hl);text-decoration:none;}
 .exp-btn{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:5px;
@@ -4218,16 +4232,66 @@ const _ASK_VARIANTS = {
 // If a folded-in _ASK_VARIANTS entry is ALSO tracked as its own Ask row for the
 // same brand+month (e.g. "Hero Glamour X 125" both folded into "Hero Glamour" and
 // on its own line), drop it here so it isn't counted twice.
+// ── Several months at once ─────────────────────────────────────────────────────────────────────────────────────
+// The tab's period is a key: one month ("Oct'2026") or several joined by '|', oldest first ("Sep'2026|Oct'2026|Nov'2026").
+// Every function below that takes a `month` takes such a key. For several months the Ask is the sum of the months' Asks
+// (_askAskOf), the Actual the sum of the months' Actuals (_askActualsMulti), and the days add up — so a period that ends in
+// the running month is partial, paced and projected on that month's days.
+const _askMonthsOf=key=>String(key||'').split('|').filter(Boolean);
+const _askIsMulti=key=>String(key||'').includes('|');
+function _askMonthNo(m){const p=/^([A-Za-z]{3})'(\d{4})$/.exec(m);return p&&_ASK_MONTH_NUM[p[1]]?+p[2]*12+(+_ASK_MONTH_NUM[p[1]]):0;}
+function _askKeyOf(months){return [...new Set(months)].sort((a,b)=>_askMonthNo(a)-_askMonthNo(b)).join('|');}
+const _askMonthPrefix=m=>{const p=/^([A-Za-z]{3})'(\d{4})$/.exec(m);return p?p[2]+'-'+(_ASK_MONTH_NUM[p[1]]||'00'):'';};
+// "Oct'2026", "Sep'2026 – Nov'2026 (3 months)" or "Aug'2026, Oct'2026" (months with a gap)
+function _askKeyLabel(key){
+  const ms=_askMonthsOf(key);
+  if(ms.length<=1)return ms[0]||'';
+  const run=ms.every((m,i)=>!i||_askMonthNo(m)===_askMonthNo(ms[i-1])+1);
+  return run?ms[0]+' – '+ms[ms.length-1]+' ('+ms.length+' months)':ms.join(', ');
+}
+// for file names: "Oct-2026", "Sep-2026_to_Nov-2026", "Aug-2026_Oct-2026"
+function _askKeyFile(key){
+  const ms=_askMonthsOf(key),f=m=>m.replace(/'/g,'-');
+  if(ms.length<=1)return f(ms[0]||'');
+  const run=ms.every((m,i)=>!i||_askMonthNo(m)===_askMonthNo(ms[i-1])+1);
+  return run?f(ms[0])+'_to_'+f(ms[ms.length-1]):ms.map(f).join('_');
+}
+// The Ask of a period: {brand: {model: {t, o, g, f, p, paid, months}}}. One month = the sheet's own entry; several = their sums
+// (paid summed month by month, since a brand may enter a lump 'Paid' in one month and Google / FB in another).
+const _askAskCache=new Map();
+function _askAskOf(key){
+  const ad=D.ask_data||{};
+  if(!_askIsMulti(key))return ad[key]||{};
+  const c=_askAskCache.get(key);
+  if(c&&c.src===ad)return c.val;
+  const out={};
+  for(const m of _askMonthsOf(key))for(const [b,models] of Object.entries(ad[m]||{})){
+    const ob=out[b]||(out[b]={});
+    for(const [mn,v] of Object.entries(models)){
+      const o=ob[mn]||(ob[mn]={t:0,o:0,g:0,f:0,p:0,paid:0,months:[]});
+      o.t+=v.t||0;o.o+=v.o||0;o.g+=v.g||0;o.f+=v.f||0;o.p+=v.p||0;o.paid+=_askPaid(v);o.months.push(m);
+    }
+  }
+  _askAskCache.set(key,{src:ad,val:out});
+  return out;
+}
+// Brands of a multi-month period whose Ask is missing for some of its months: [{brand, months (the ones with an Ask)}]
+function _askAskGaps(key,brands){
+  const ms=_askMonthsOf(key),ad=D.ask_data||{};
+  if(ms.length<2)return [];
+  return brands.map(b=>({brand:b,months:ms.filter(m=>ad[m]&&ad[m][b])})).filter(x=>x.months.length<ms.length);
+}
 function _askResolveVariants(model, month){
   const vs = _ASK_VARIANTS[model];
   if(!vs) return [model];
-  const mm = D.ask_data?.[month] || {};
+  const mm = _askAskOf(month);
   for(const b in mm){
     if(model in mm[b]) return vs.filter(v => v===model || !(v in mm[b]));
   }
   return vs;
 }
 function _askModelActual(model, month){
+  if(_askIsMulti(month))return _askMonthsOf(month).reduce((s,m)=>s+_askModelActual(model,m),0);
   const variants = _askResolveVariants(model, month);
   if(!_hasF(fMedium)){
     return variants.reduce((s,v)=>s+(D.model_month?.[v]?.[month]||0),0);
@@ -4240,6 +4304,15 @@ function _askModelActual(model, month){
 // with no Ask target at all — every brand has some (e.g. TVS Apache RTR 160 4V,
 // BGauss Max C12, Triumph/Yezdi/BSA models filed under their parent brand).
 function _askBrandOtherModels(brand, month, covered){
+  if(_askIsMulti(month)){
+    const ms=_askMonthsOf(month),tot=new Map();
+    for(const [m,mm] of Object.entries(D.model_month||{})){
+      if(covered.has(m)||!((D.model_brand?.[m]||{})[brand]>0))continue;
+      const n=ms.reduce((s,x)=>s+(mm[x]||0),0);
+      if(n>0)tot.set(m,n);
+    }
+    return [...tot.keys()].sort((a,b)=>tot.get(b)-tot.get(a));
+  }
   const out=[];
   for(const [m,mm] of Object.entries(D.model_month||{})){
     if(covered.has(m)) continue;
@@ -4299,7 +4372,7 @@ function _askExtraFilters(){return _hasF(fState)||_hasF(fBU)||_hasF(fModel);}
 function _askUseCube(month){
   if(!_askExtraFilters())return false;
   const X=_askCubeIdx();
-  return !!X&&X.monthIdx[month]!=null;
+  return !!X&&_askMonthsOf(month).every(m=>X.monthIdx[m]!=null);   // several months: only when the cube has every one
 }
 // Ask targets are national, so once State (or IMS) cuts the Actuals there's nothing
 // like-for-like to measure achievement against.
@@ -4317,7 +4390,8 @@ const _ASK_MONTH_NUM={Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:
 function _askCubeAgg(month){
   const X=_askCubeIdx();
   const key=month+'|'+fState.join(',')+'|'+fBU.join(',')+'|'+fModel.join(',')+'|'+fMedium.join(',');
-  if(X.cache&&X.cache.key===key)return X.cache.val;
+  X.cache=X.cache instanceof Map?X.cache:new Map();
+  if(X.cache.has(key))return X.cache.get(key);
   const c=X.src,nE=c.mediums.length;
   const stOK=_hasF(fState)?c.states.map(s=>fState.includes(s)):null;
   const meOK=_hasF(fMedium)?c.mediums.map(m=>fMedium.includes(m)):null;
@@ -4348,7 +4422,8 @@ function _askCubeAgg(month){
     }
   }
   const val={monthly,daily,dailySrc,nE};
-  X.cache={key,val};
+  X.cache.set(key,val);
+  if(X.cache.size>16)X.cache.delete(X.cache.keys().next().value);
   return val;
 }
 // The provider every Actual on the tab goes through (scorecard, brand rows, model rows, daily
@@ -4360,7 +4435,36 @@ function _askCubeAgg(month){
 //   otherModels(brand,cov)   -> brand models with Actuals but no Ask row, biggest first
 //   day(variants,'YYYY-MM-DD')-> leads on that day;  otherDayModels(brand,cov,prefix) -> models with any
 function _askActuals(month){
+  if(_askIsMulti(month))return _askActualsMulti(month);
   return _askUseCube(month)?_askActualsCube(month):_askActualsLegacy(month);
+}
+// Several months: one provider per month (all from the cube, or none — a filter is applied to every month or to none), every
+// figure their sum. Day-level calls go to the provider of the month the date falls in. `per` = the months' own providers.
+function _askActualsMulti(key){
+  const ms=_askMonthsOf(key),cube=_askUseCube(key);
+  const per=ms.map(m=>cube?_askActualsCube(m):_askActualsLegacy(m));
+  const ofDate=d=>{const i=ms.findIndex(m=>_askMonthPrefix(m)===String(d).slice(0,7));return i<0?null:per[i];};
+  const sum=f=>per.reduce((s,p)=>s+f(p),0);
+  const sumObj=f=>{const o={};for(const p of per){const x=f(p);for(const k in x)o[k]=(o[k]||0)+x[k];}return o;};
+  return {
+    cube,multi:true,months:ms,per,
+    brand(b){return sumObj(p=>p.brand(b));},
+    askRowVisible(model){return per.some(p=>p.askRowVisible(model));},
+    askRow(model){return sum(p=>p.askRow(model));},
+    leadModel(m){return sum(p=>p.leadModel(m));},
+    splitOf(m){return sumObj(p=>p.splitOf(m));},
+    paidOf(m){const x=this.splitOf(m);return x.g+x.f+x.wa;},
+    askRowSplit(model){return sumObj(p=>p.askRowSplit(model));},
+    askRowPaid(model){const x=this.askRowSplit(model);return x.g+x.f+x.wa;},
+    otherModels(brand,covered){
+      const tot=new Map();
+      for(const p of per)for(const m of p.otherModels(brand,covered))if(!tot.has(m))tot.set(m,this.leadModel(m));
+      return [...tot.keys()].filter(m=>tot.get(m)>0).sort((a,b)=>tot.get(b)-tot.get(a));
+    },
+    day(variants,dateStr){const p=ofDate(dateStr);return p?p.day(variants,dateStr):0;},
+    daySrc(variants,dateStr){const p=ofDate(dateStr);return p?p.daySrc(variants,dateStr):{};},
+    otherDayModels(brand,covered,prefix){const p=ofDate(prefix);return p?p.otherDayModels(brand,covered,prefix):[];}
+  };
 }
 function _askActualsLegacy(month){
   return {
@@ -4478,11 +4582,11 @@ function _askFilterNote(month){
   const box=(inner)=>`<div style="background:var(--hover);border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:.82rem;color:var(--muted)">${inner}</div>`;
   const X=_askCubeIdx();
   if(!X)return box(`<strong style="color:#f59e0b">⚠ ${parts}</strong> cannot be applied on this tab until the next data refresh adds its daily cut — the figures below are <strong style="color:var(--txt)">not</strong> filtered by it.`);
-  if(X.monthIdx[month]==null){
+  if(!_askMonthsOf(month).every(m=>X.monthIdx[m]!=null)){
     const ms=X.src.months;
-    return box(`<strong style="color:#f59e0b">⚠ ${parts}</strong> can only be applied for ${ms[0]} – ${ms[ms.length-1]}; the figures for ${month} are <strong style="color:var(--txt)">not</strong> filtered by it.`);
+    return box(`<strong style="color:#f59e0b">⚠ ${parts}</strong> can only be applied for ${ms[0]} – ${ms[ms.length-1]}; the figures for ${_askKeyLabel(month)} are <strong style="color:var(--txt)">not</strong> filtered by it${_askIsMulti(month)?' (pick only months in that range to filter them)':''}.`);
   }
-  return box(`<strong style="color:var(--txt)">Filtered Actuals — ${parts}.</strong> Brand totals, model rows and the daily trend all follow it. `+
+  return box(`<strong style="color:var(--txt)">Filtered Actuals — ${parts}.</strong> Brand totals, model rows and the ${_askIsMulti(month)?'monthly':'daily'} trend all follow it. `+
     (_hasF(fState)?'The Ask is national (no State split), so ACH%, projection and status are not shown.'
                   :'Asks are limited to the matching models.'));
 }
@@ -4502,7 +4606,7 @@ function _askNoAskBrands(askMonth,P){
 function _askNoAskNote(month,noAsk,scorecardNoAsk){
   if(!noAsk.length)return '';
   const list=noAsk.map(x=>`<strong style="color:var(--txt)">${x.brand}</strong> ${x.a.total.toLocaleString('en-IN')}`).join(' · ');
-  return `<div style="background:var(--hover);border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:.82rem;color:var(--muted)"><strong style="color:#f59e0b">⚠ No Ask for ${month} in the Consol Ask sheet:</strong> ${list} leads. `+
+  return `<div style="background:var(--hover);border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:.82rem;color:var(--muted)"><strong style="color:#f59e0b">⚠ No Ask for ${_askKeyLabel(month)} in the Consol Ask sheet:</strong> ${list} leads. `+
     (scorecardNoAsk?'Their Actuals are shown below with the Ask marked as not set.'
                     :'They are listed under Brand Performance with their Actuals, and left out of the Overall Scorecard (no Ask to measure them against).')+`</div>`;
 }
@@ -4578,10 +4682,12 @@ function _askSumSplit(list){
 // that as a fallback only when Google+FB are both empty, so brands using the split
 // convention are unaffected.
 function _askPaid(v){
+  if(v.paid!=null)return v.paid;   // a period's merged entry (_askAskOf) carries its months' summed paid
   return ((v.g||0)+(v.f||0))||(v.p||0);
 }
 
 function _askDaysInMonth(month){
+  if(_askIsMulti(month))return _askMonthsOf(month).reduce((s,m)=>s+_askDaysInMonth(m),0);
   const p=month.match(/([A-Za-z]+)'(\d{4})/);
   if(!p)return 30;
   const mn={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
@@ -4589,6 +4695,7 @@ function _askDaysInMonth(month){
 }
 
 function _askDaysElapsed(month){
+  if(_askIsMulti(month))return _askMonthsOf(month).reduce((s,m)=>s+_askDaysElapsed(m),0);
   const p=month.match(/([A-Za-z]+)'(\d{4})/);
   if(!p)return _askDaysInMonth(month);
   const mn={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
@@ -4602,6 +4709,11 @@ function _askDaysElapsed(month){
   return maxDay;
 }
 
+function _askRunningMonth(key){
+  const ms=_askMonthsOf(key);
+  for(let i=ms.length-1;i>=0;i--)if(_askDaysElapsed(ms[i])<_askDaysInMonth(ms[i]))return ms[i];
+  return null;
+}
 function _askStatus(achNum, paceThresh){
   if(achNum>=paceThresh*1.1)return'✅';
   if(achNum>=paceThresh*0.85)return'🟡';
@@ -4623,7 +4735,15 @@ function _askPickMonth(askMonths,monthsPresent,monthFilter,curSel,filterChanged)
   const latestData=[...monthsPresent].reverse().find(m=>askMonths.includes(m));
   return fromFilter||latestData||askMonths[askMonths.length-1];
 }
+// The months the tab shows (it can show several at once): the user's own pick, kept until the top-bar Month filter changes; else
+// every filtered month that has an Ask (so an FY filter opens on that year to date); else the one month _askPickMonth() picks.
+function _askPickMonths(askMonths,monthsPresent,monthFilter,cur,filterChanged){
+  if(cur&&cur.length&&cur.every(m=>askMonths.includes(m))&&!filterChanged)return cur.slice();
+  const fromFilter=monthFilter.length?askMonths.filter(m=>monthFilter.includes(m)):[];
+  return fromFilter.length?fromFilter:[_askPickMonth(askMonths,monthsPresent,[],null,true)];
+}
 let _askMonthFilterKey=null;   // the top-bar Month filter the tab last rendered with
+let _askSel=null;              // the months picked on the tab, oldest first
 function renderAsk(){
   const body=document.getElementById('ask-body');
   if(!body)return;
@@ -4640,7 +4760,9 @@ function renderAsk(){
   const mfKey=fMonth.slice().sort().join('|');
   const mfChanged=mfKey!==_askMonthFilterKey;
   _askMonthFilterKey=mfKey;
-  const selMonth=_askPickMonth(askMonths,D.months_present||[],fMonth,document.getElementById('ask-month-sel')?.value,mfChanged);
+  _askSel=_askPickMonths(askMonths,D.months_present||[],fMonth,_askSel,mfChanged);
+  const selMonth=_askKeyOf(_askSel);   // one month, or several joined by '|'
+  const multi=_askIsMulti(selMonth),selLabel=_askKeyLabel(selMonth);
   // Month strings always contain a literal apostrophe (e.g. "Aug'2026") — embedding them
   // raw into a single-quoted onclick="fn('${selMonth}')" attribute breaks the JS as soon
   // as the apostrophe closes the string early. Escape once, use everywhere below.
@@ -4649,8 +4771,9 @@ function renderAsk(){
   const daysElapsed=_askDaysElapsed(selMonth);
   const isPartial=daysElapsed<totalDays;
   const pacePct=totalDays>0?Math.round(daysElapsed/totalDays*100):100;
-  const runDays=Math.min(_ASK_RUN_DAYS,daysElapsed);   // days whose average drives the month-end projection
-  const askMonth=askData[selMonth]||{};
+  const runMonth=multi?_askRunningMonth(selMonth):selMonth;
+  const runDays=Math.min(_ASK_RUN_DAYS,runMonth?_askDaysElapsed(runMonth):daysElapsed);   // days whose average drives the projection
+  const askMonth=_askAskOf(selMonth);
   // Apply top-bar Brand filter
   const allAskBrands=Object.keys(askMonth).sort();
   const askBrands=_hasF(fBrand)?allAskBrands.filter(b=>fBrand.includes(b)):allAskBrands;
@@ -4695,21 +4818,30 @@ function renderAsk(){
     if(isPartial){const rc=_askRecent(P,_askBrandModels(x.brand),selMonth,daysElapsed);grandRec+=rc.all;grandRecPaid+=rc.paid;grandRecOrg+=rc.org;}}
   brandRows.sort((a,b)=>b.ask-a.ask);
 
+  const W=multi?{act:'Actual',end:'Period-End',ask:'Period Ask'}:{act:'Actual (MTD)',end:'Month-End',ask:'Full Month Ask'};
   let html=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap">
-    <select id="ask-month-sel" onchange="renderAsk()" style="background:var(--card);color:var(--txt);border:1px solid var(--border);border-radius:6px;padding:7px 14px;font-size:.88rem;font-weight:600;cursor:pointer;outline:none">
-      ${availAskMonths.map(m=>`<option value="${m}"${m===selMonth?' selected':''}>${m}</option>`).join('')}
-    </select>
+    ${_askMonthPicker(availAskMonths,_askSel)}
     <button onclick="exportAskReport('${selMonthEsc}')" style="background:var(--hl);color:#fff;border:none;border-radius:6px;padding:7px 18px;font-size:.82rem;font-weight:600;cursor:pointer">📥 Download Report</button>
   </div>`;
 
+  const periodTxt=multi?`<strong style="color:var(--txt)">${selLabel}</strong> — Ask and Actual are the sums of the months &nbsp;|&nbsp; `:'';
   if(isPartial){
     html+=`<div style="background:var(--hover);border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:.82rem;color:var(--muted)">
-      Period: <strong style="color:var(--txt)">${daysElapsed}/${totalDays} days</strong> (${pacePct}% of month done) &nbsp;|&nbsp; Benchmark: need <strong style="color:var(--txt)">${pacePct}%+</strong> to be on-pace &nbsp;|&nbsp; Projected = leads so far + the last ${runDays} days' daily average × ${totalDays-daysElapsed} days left
+      ${periodTxt}Period: <strong style="color:var(--txt)">${daysElapsed}/${totalDays} days</strong> (${pacePct}% of ${multi?'the period':'month'} done) &nbsp;|&nbsp; Benchmark: need <strong style="color:var(--txt)">${pacePct}%+</strong> to be on-pace &nbsp;|&nbsp; Projected = leads so far + the last ${runDays} days' daily average × ${totalDays-daysElapsed} days left${multi&&runMonth?' in '+runMonth:''}
     </div>`;
   }else{
     html+=`<div style="background:var(--hover);border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:.82rem;color:var(--muted)">
-      Full month — <strong style="color:var(--txt)">${totalDays}/${totalDays} days</strong> complete
+      ${periodTxt}${multi?'All months complete':'Full month'} — <strong style="color:var(--txt)">${totalDays}/${totalDays} days</strong> complete
     </div>`;
+  }
+  // several months: brands whose Ask is missing for some of them (their Ask covers fewer months than their Actual)
+  const askGaps=multi?_askAskGaps(selMonth,askBrands.filter(b=>(D.by_brand?.[b]||0)>0)):[];
+  const gapOf=Object.fromEntries(askGaps.map(g=>[g.brand,g.months]));
+  if(askGaps.length){
+    const nm=_askMonthsOf(selMonth).length;
+    html+=`<div style="background:var(--hover);border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:.82rem;color:var(--muted)"><strong style="color:#f59e0b">⚠ Ask not set for every selected month:</strong> `+
+      askGaps.map(g=>`<strong style="color:var(--txt)">${g.brand}</strong> ${g.months.length} of ${nm} (${_askKeyLabel(_askKeyOf(g.months)).replace(/ \(\d+ months\)$/,'')})`).join(' · ')+
+      `. Their Ask covers only those months while their Actual counts every selected month, so their ACH% reads high.</div>`;
   }
 
   html+=_askFilterNote(selMonth);
@@ -4719,8 +4851,8 @@ function renderAsk(){
   html+=`<div class="ctitle-row"><div class="ctitle">Overall Scorecard</div><div style="display:flex;gap:6px"><button class="exp-btn" onclick="exportAskTable('${selMonthEsc}','scorecard')">⬇ Word</button><button class="exp-btn" onclick="exportAskTableXlsx('${selMonthEsc}','scorecard')">⬇ Excel</button></div></div>
   <div style="font-size:.76rem;color:var(--muted);margin:-4px 0 8px">Paid = CTWA (leads from the WhatsApp source) + Google + Facebook. Non-MS has no Ask target in the source sheet — shown here so Actual always fully accounts for every lead.</div>
   <table class="tbl" style="margin-bottom:24px"><thead><tr>
-    <th>Source</th><th>Ask</th><th>Actual (MTD)</th><th>ACH%</th>
-    ${isPartial?`<th title="${_ASK_PROJ_TIP}">Projected Month-End</th>`:''}
+    <th>Source</th><th>Ask</th><th>${W.act}</th><th>ACH%</th>
+    ${isPartial?`<th title="${_ASK_PROJ_TIP}">Projected ${W.end}</th>`:''}
     <th>Status</th>
   </tr></thead><tbody>`;
 
@@ -4793,7 +4925,7 @@ function renderAsk(){
     const projAch=!noAch&&isPartial&&daysElapsed>0&&bd.ask>0?'~'+Math.round(_askProjPct(bd.act,bd.rec||0,bd.recN||0,bd.ask,daysElapsed,totalDays))+'%':null;
     const st=(noAch||(P.cube&&!bd.ask))?'<span style="color:var(--muted)">—</span>':_askStatus(achNum,pacePct);
     html+=`<tr style="cursor:pointer" onclick="_toggleAskBrand('${rowId}','${bd.brand.replace(/'/g,"\\'")}','${selMonthEsc}',${totalDays},${daysElapsed},${pacePct})">
-      <td style="font-weight:600"><span id="${rowId}-arr">${autoExpandModels?'▼':'▶'}</span> ${bd.brand}</td>
+      <td style="font-weight:600"><span id="${rowId}-arr">${autoExpandModels?'▼':'▶'}</span> ${bd.brand}${gapOf[bd.brand]?` <span style="color:#f59e0b;font-weight:400;font-size:.8em" title="Ask set for ${gapOf[bd.brand].join(', ')} only">· Ask for ${gapOf[bd.brand].length} of ${_askMonthsOf(selMonth).length} months</span>`:''}</td>
       <td class="num">${_fmtN(bd.ask)}</td>
       <td class="num">${_fmtN(bd.act)}</td>
       <td class="num" style="color:${noAch?'var(--muted)':_achColor(achNum,pacePct)};font-weight:700">${_fmtP(achPct)}</td>
@@ -4827,7 +4959,7 @@ function renderAsk(){
     if(overM.length){
       html+=`<div class="ctitle-row"><div class="ctitle">⚠️ Budget Mis-Allocation — Pacing &gt;130% of Ask</div><div style="display:flex;gap:6px"><button class="exp-btn" onclick="exportAskTable('${selMonthEsc}','overspend')">⬇ Word</button><button class="exp-btn" onclick="exportAskTableXlsx('${selMonthEsc}','overspend')">⬇ Excel</button></div></div>
       <table class="tbl" style="margin-bottom:24px"><thead><tr>
-        <th>Brand</th><th>Model</th><th>Full Month Ask</th><th>MTD Actual</th><th>ACH% (${daysElapsed}d)</th><th title="${_ASK_PROJ_TIP}">Projected Month-End</th>
+        <th>Brand</th><th>Model</th><th>${W.ask}</th><th>${W.act}</th><th>ACH% (${daysElapsed}d)</th><th title="${_ASK_PROJ_TIP}">Projected ${W.end}</th>
       </tr></thead><tbody>`;
       for(const m of overM.slice(0,10)){
         html+=`<tr><td>${m.brand}</td><td style="font-weight:600">${m.model}</td>
@@ -4841,7 +4973,7 @@ function renderAsk(){
     if(underM.length){
       html+=`<div class="ctitle-row"><div class="ctitle">🚨 Critical Under-Delivery — High Volume Models</div><div style="display:flex;gap:6px"><button class="exp-btn" onclick="exportAskTable('${selMonthEsc}','underdeliver')">⬇ Word</button><button class="exp-btn" onclick="exportAskTableXlsx('${selMonthEsc}','underdeliver')">⬇ Excel</button></div></div>
       <table class="tbl" style="margin-bottom:24px"><thead><tr>
-        <th>Brand</th><th>Model</th><th>Full Month Ask</th><th>MTD Actual</th><th>ACH% (${daysElapsed}d)</th><th title="${_ASK_PROJ_TIP}">Projected Month-End</th><th>Action</th>
+        <th>Brand</th><th>Model</th><th>${W.ask}</th><th>${W.act}</th><th>ACH% (${daysElapsed}d)</th><th title="${_ASK_PROJ_TIP}">Projected ${W.end}</th><th>Action</th>
       </tr></thead><tbody>`;
       for(const m of underM.slice(0,15)){
         const pN=parseFloat(m.proj);
@@ -4858,6 +4990,43 @@ function renderAsk(){
 
   body.innerHTML=html;
 }
+
+// ── The month picker: one or several months; quick picks for every month, each FY, the last three and the latest ──
+let _askMpDraft=null;          // the ticks while the picker is open (applied on Apply)
+function _askMonthPicker(months,sel){
+  const key=_askKeyOf(sel),label=_askKeyLabel(key);
+  const fys=[...new Set(months.map(m=>fyOfMonth(m)).filter(Boolean))];
+  const q=(txt,ms,tip)=>`<button class="pg-btn" title="${tip}" onclick="_askMpSet(${JSON.stringify(ms).replace(/"/g,'&quot;')})">${txt}</button>`;
+  const withData=months.filter(m=>(D.months_present||[]).includes(m));
+  let h=`<div class="ask-mp" id="ask-mp"><button class="ask-mp-btn" onclick="_askMpOpen(event)" title="Pick one or several months">📅 ${label} <span style="opacity:.6">▾</span></button>
+    <div class="ask-mp-panel" id="ask-mp-panel" style="display:none" onclick="event.stopPropagation()">
+      <div class="ask-mp-quick">${q('All months',months,'Every month with an Ask')}${fys.map(f=>q(f,months.filter(m=>fyOfMonth(m)===f),f+' — every month of the year with an Ask')).join('')}${withData.length>=3?q('Last 3',withData.slice(-3),'The last three months with lead data'):''}${withData.length?q('Latest',withData.slice(-1),'The latest month with lead data'):''}</div>
+      <div class="ask-mp-list">`;
+  for(const m of months){
+    const id='ask-mp-'+m.replace(/\W/g,'');
+    h+=`<label class="ask-mp-item" for="${id}"><input type="checkbox" id="${id}" value="${m.replace(/"/g,'&quot;')}" onchange="_askMpTick()" ${sel.includes(m)?'checked':''}> <span>${m}</span><span class="ask-mp-fy">${fyOfMonth(m)}</span><a href="#" class="ask-mp-only" title="Only this month" onclick="_askMpSet([this.closest('label').querySelector('input').value]);return false">only</a></label>`;
+  }
+  h+=`</div><div class="ask-mp-foot"><span id="ask-mp-count" style="flex:1;font-size:.74rem;color:var(--muted)"></span><button class="pg-btn" onclick="_askMpClose()">Cancel</button><button class="pg-btn active" id="ask-mp-apply" onclick="_askMpApply()">Apply</button></div>
+    </div></div>`;
+  return h;
+}
+function _askMpOpen(e){
+  e.stopPropagation();
+  const p=document.getElementById('ask-mp-panel');if(!p)return;
+  if(p.style.display!=='none'){_askMpClose();return;}
+  p.style.display='';_askMpTick();
+  setTimeout(()=>document.addEventListener('click',_askMpClose,{once:true}),0);
+}
+function _askMpClose(){const p=document.getElementById('ask-mp-panel');if(p)p.style.display='none';}
+function _askMpChecked(){return [...document.querySelectorAll('#ask-mp-panel .ask-mp-list input:checked')].map(i=>i.value);}
+function _askMpTick(){
+  const n=_askMpChecked().length,c=document.getElementById('ask-mp-count'),a=document.getElementById('ask-mp-apply');
+  if(c)c.textContent=n?n+' month'+(n>1?'s':'')+' — Ask and Actual are added up':'Pick at least one month';
+  if(a)a.disabled=!n;
+}
+// quick pick: tick exactly these months and apply
+function _askMpSet(ms){_askSel=_askMonthsOf(_askKeyOf(ms));_askMpClose();renderAsk();}
+function _askMpApply(){const ms=_askMpChecked();if(!ms.length)return;_askMpSet(ms);}
 
 // ── Minimal client-side .docx writer (no external libraries) ────────────────
 // Builds a valid OOXML Word document as a stored (uncompressed) ZIP, entirely
@@ -4970,8 +5139,7 @@ const _dNowIST=()=>new Date().toLocaleString('en-IN',{day:'2-digit',month:'short
 const _dFooter=()=>_dPara(`Generated from Bike CPS Lead Delivery Dashboard  |  ${_dNowIST()}`,{size:15,color:'888888',before:360});
 
 function _computeAskData(month){
-  const askData=D.ask_data||{};
-  const askMonth=askData[month]||{};
+  const askMonth=_askAskOf(month);
   const allAskBrands=Object.keys(askMonth).sort();
   const askBrands=_hasF(fBrand)?allAskBrands.filter(b=>fBrand.includes(b)):allAskBrands;
   const totalDays=_askDaysInMonth(month);
@@ -5144,11 +5312,13 @@ function _askUnderdeliverTableXml(d){
 function exportAskReport(month){
   const d=_computeAskData(month);
   let body='';
-  body+=_dPara(`${month} Lead Supply Analysis`,{size:32,bold:true,before:0});
+  const multi=_askIsMulti(month);
+  body+=_dPara(`${_askKeyLabel(month)} Lead Supply Analysis`,{size:32,bold:true,before:0});
+  if(multi)body+=_dPara('Ask and Actual are the sums of the months.',{size:17,color:'666666'});
   body+=_dPara(
     d.isPartial
-      ? `Period: ${d.daysElapsed}/${d.totalDays} days (${d.pacePct}% of month done)  |  Benchmark: need ${d.pacePct}%+ to be on-pace`
-      : `Full month — ${d.totalDays}/${d.totalDays} days complete`,
+      ? `Period: ${d.daysElapsed}/${d.totalDays} days (${d.pacePct}% of ${multi?'the period':'month'} done)  |  Benchmark: need ${d.pacePct}%+ to be on-pace`
+      : `${multi?'All months complete':'Full month'} — ${d.totalDays}/${d.totalDays} days complete`,
     {size:17,color:'666666'}
   );
 
@@ -5169,7 +5339,7 @@ function exportAskReport(month){
   }
 
   body+=_dFooter();
-  _downloadDocx(`Ask-vs-Actual-${month.replace(/'/g,'-')}.docx`,body);
+  _downloadDocx(`Ask-vs-Actual-${_askKeyFile(month)}.docx`,body);
 }
 
 const _ASK_TABLE_META={
@@ -5183,11 +5353,11 @@ function exportAskTable(month,section){
   if(!meta)return;
   const d=_computeAskData(month);
   let body='';
-  body+=_dPara(`${month} — ${meta.title}`,{size:28,bold:true,before:0});
+  body+=_dPara(`${_askKeyLabel(month)} — ${meta.title}`,{size:28,bold:true,before:0});
   {const ft=_askFilterText(month);if(ft)body+=_dPara(ft,{size:17,color:'B7791F'});}
   body+=meta.build(d);
   body+=_dFooter();
-  _downloadDocx(`${meta.title.replace(/[^\w]+/g,'-')}-${month.replace(/'/g,'-')}.docx`,body);
+  _downloadDocx(`${meta.title.replace(/[^\w]+/g,'-')}-${_askKeyFile(month)}.docx`,body);
 }
 
 function exportAskModelTable(brand,month,totalDays,daysElapsed,pacePct){
@@ -5249,11 +5419,11 @@ function exportAskModelTable(brand,month,totalDays,daysElapsed,pacePct){
       _dCell(r.orgAsk>0&&!noAch?_dPct1(orgAchPct):'—',cw[12],{align:'right',color:noAch?'888888':_dHexColor(orgAchPct,pacePct),...fl}),
     ]);
   });
-  let body=_dPara(`${month} — ${brand} Model Detail`,{size:28,bold:true,before:0});
+  let body=_dPara(`${_askKeyLabel(month)} — ${brand} Model Detail`,{size:28,bold:true,before:0});
   {const ft=_askFilterText(month);if(ft)body+=_dPara(ft,{size:17,color:'B7791F'});}
   body+=_dTable(cw,header,bodyRows);
   body+=_dFooter();
-  _downloadDocx(`${brand.replace(/[^\w]+/g,'-')}-Models-${month.replace(/'/g,'-')}.docx`,body);
+  _downloadDocx(`${brand.replace(/[^\w]+/g,'-')}-Models-${_askKeyFile(month)}.docx`,body);
 }
 
 // ── Excel (.xlsx) exports — same sections as the Word exports above, raw values ──
@@ -5303,7 +5473,8 @@ function exportAskTableXlsx(month,section){
   const d=_computeAskData(month);
   const rows=meta.rows(d);
   {const ft=_askFilterText(month);if(ft)rows.push([],[ft]);}
-  _downloadXlsx(`${meta.title.replace(/[^\w]+/g,'-')}-${month.replace(/'/g,'-')}.xlsx`,meta.title,rows);
+  if(_askIsMulti(month))rows.unshift([_askKeyLabel(month)+' — Ask and Actual are the sums of the months'],[]);
+  _downloadXlsx(`${meta.title.replace(/[^\w]+/g,'-')}-${_askKeyFile(month)}.xlsx`,meta.title,rows);
 }
 function exportAskModelTableXlsx(brand,month){
   const P=_askActuals(month);
@@ -5318,7 +5489,8 @@ function exportAskModelTableXlsx(brand,month){
       r.paidAsk>0&&!noAch?_dPct1(r.paidAct/r.paidAsk*100):'—',r.orgAsk,r.orgAct,r.orgAsk>0&&!noAch?_dPct1(r.orgAct/r.orgAsk*100):'—']);
   }
   {const ft=_askFilterText(month);if(ft)rows.push([],[ft]);}
-  _downloadXlsx(`${brand.replace(/[^\w]+/g,'-')}-Models-${month.replace(/'/g,'-')}.xlsx`,`${brand} Model Detail`,rows);
+  if(_askIsMulti(month))rows.unshift([_askKeyLabel(month)+' — Ask and Actual are the sums of the months'],[]);
+  _downloadXlsx(`${brand.replace(/[^\w]+/g,'-')}-Models-${_askKeyFile(month)}.xlsx`,`${brand} Model Detail`,rows);
 }
 function _toggleAskBrand(rowId,brand,month,totalDays,daysElapsed,pacePct){
   const row=document.getElementById(rowId+'-models');
@@ -5372,7 +5544,7 @@ const _askFamId=(kind,brand,family)=>'ask-fam-'+kind+'-'+(brand+'-'+family).toLo
 // {name, noAsk, ask, act, paidAsk, paidAct, wa, g, f, orgAsk, orgAct}. `visible` = the brand's Ask entries that survive the
 // Model / BU filters (Ask rows with no target included), which the Daily Trend is built from too.
 function _askModelRows(P,brand,month,daysElapsed){
-  const models=D.ask_data?.[month]?.[brand]||{};
+  const models=_askAskOf(month)[brand]||{};
   const visible=Object.entries(models).filter(([mn])=>P.askRowVisible(mn)).sort(([,a],[,b])=>b.t-a.t);
   const askRows=[],covered=new Set();
   for(const [model,av] of visible){
@@ -5487,9 +5659,9 @@ function _askModelTable(brand,month,totalDays,daysElapsed,pacePct){
   let h=`<div class="ctitle-row" style="margin-top:6px"><span></span><div style="display:flex;gap:6px"><button class="exp-btn" onclick="exportAskModelTable('${brandEsc}','${monthEsc}',${totalDays},${daysElapsed},${pacePct})">⬇ Word</button><button class="exp-btn" onclick="exportAskModelTableXlsx('${brandEsc}','${monthEsc}')">⬇ Excel</button></div></div>
   <div style="font-size:.74rem;color:var(--muted);margin:0 0 4px">Rows marked <span style="font-style:italic">· no ask</span> are models this brand delivers on with no Ask target set — included so Actual sums to the brand total.${_askModelItems(R).some(i=>i.family)?' Glamour, Destini and Xoom variants are clubbed into one family row — click it to see each model.':''}</div>
   <table class="tbl" style="font-size:.82rem;margin:8px 0"><thead><tr>
-    <th>Model</th><th>Ask (Total)</th><th>Actual (MTD)</th><th>ACH%</th>
+    <th>Model</th><th>Ask (Total)</th><th>${_askIsMulti(month)?'Actual':'Actual (MTD)'}</th><th>ACH%</th>
     <th>Paid Ask</th><th>Paid Actual</th><th title="Click-to-WhatsApp: leads whose source is WhatsApp">CTWA</th><th>Google</th><th>FB</th><th>Paid ACH%</th><th>Org Ask</th><th>Org Actual</th><th>Org ACH%</th>
-    ${isPartial?`<th title="${_ASK_PROJ_TIP}">Proj Month-End</th>`:''}
+    ${isPartial?`<th title="${_ASK_PROJ_TIP}">Proj ${_askIsMulti(month)?'Period':'Month'}-End</th>`:''}
     <th>Status</th>
   </tr></thead><tbody>`;
   const ro={noAch,isPartial,daysElapsed,totalDays,pacePct};
@@ -5528,6 +5700,10 @@ const _ASK_PROJ_TIP="Leads so far + the average of the last 4 days (all sources)
 // Leads in the last 4 days with data (fewer early in the month) behind a set of lead-data models:
 // {n: days used, all, paid (CTWA + Google + Facebook), org, nonms}
 function _askRecent(P,models,month,daysElapsed){
+  if(_askIsMulti(month)){   // several months: the run rate of the month still running (none when every month is complete)
+    const rm=_askRunningMonth(month);
+    return rm?_askRecent(P,models,rm,_askDaysElapsed(rm)):{n:0,all:0,paid:0,org:0,nonms:0};
+  }
   const mp=month.match(/^([A-Za-z]+)'(\d{4})$/);
   const n=Math.max(0,Math.min(_ASK_RUN_DAYS,daysElapsed||0));
   const out={n,all:0,paid:0,org:0,nonms:0};
@@ -5626,7 +5802,61 @@ function _askSetDaySrc(key){
     w.querySelectorAll('.ask-daysrc button').forEach(btn=>btn.classList.toggle('active',btn.dataset.src===show));
   });
 }
+// Several months: the same rows as the model table, one column per month — leads, and the share of that month's Ask (coloured
+// against that month's pace). Families are clubbed as everywhere else. Follows the top-bar filters like the rest of the tab.
+function _askModelMonthlyRows(rows,key,brand){
+  const ms=_askMonthsOf(key),P=_askActuals(key),per=P.per,ad=D.ask_data||{};
+  const covered=new Set(),list=[];
+  for(const [model,av] of rows){
+    if(!av.t)continue;
+    _askResolveVariants(model,key).forEach(v=>covered.add(v));
+    list.push({model,cells:ms.map((m,i)=>({act:per[i].askRow(model),ask:ad[m]?.[brand]?.[model]?.t||0}))});
+  }
+  if(brand)for(const g of _askOtherGroups(P,brand,covered))
+    list.push({model:g.name,noAsk:true,cells:ms.map((m,i)=>({act:g.members.reduce((s,x)=>s+per[i].leadModel(x),0),ask:0}))});
+  for(const r of list){r.total=r.cells.reduce((s,c)=>s+c.act,0);r.ask=r.cells.reduce((s,c)=>s+c.ask,0);}
+  return list.filter(r=>r.total>0||r.ask>0).sort((a,b)=>b.total-a.total);
+}
+function _askModelMonthlyTable(rows,key,brand){
+  const ms=_askMonthsOf(key),noAch=_askNoAch(key);
+  const list=_askModelMonthlyRows(rows,key,brand);
+  if(!list.some(r=>r.total>0))return `<div style="color:var(--muted);font-size:.82rem;padding:8px 0 4px">No leads in ${_askKeyLabel(key)} for this selection.</div>`;
+  const pace=ms.map(m=>{const t=_askDaysInMonth(m);return t?Math.round(_askDaysElapsed(m)/t*100):100;});
+  const sumCells=rs=>ms.map((m,i)=>({act:rs.reduce((s,r)=>s+r.cells[i].act,0),ask:rs.reduce((s,r)=>s+r.cells[i].ask,0)}));
+  const cell=(c,i)=>{
+    if(!c.act&&!c.ask)return `<td class="num"><span style="color:#8b949e">—</span></td>`;
+    const ach=!noAch&&c.ask>0?c.act/c.ask*100:null;
+    return `<td class="num" title="${c.ask?'Ask '+_fmtN(c.ask):'No Ask'}">${_fmtN(c.act)}${ach!=null?`<div style="font-size:.85em;color:${_achColor(ach,pace[i])}">${ach.toFixed(0)}%</div>`:''}</td>`;
+  };
+  const line=(r,o)=>{
+    const trAttr=o.family?` class="ask-fam-row" title="Click to show or hide the models" style="cursor:pointer;background:rgba(108,99,255,.05)" onclick="_askToggleFamily('${o.family.id}')"`
+                :o.member?` class="ask-fam-member" data-fam="${o.member.id}" style="display:${o.member.open?'':'none'}"`:o.style||'';
+    const arrow=o.family?`<span class="ask-fam-arr" data-fam="${o.family.id}">${o.family.open?'▼':'▶'}</span> `:(o.member?'<span style="color:var(--muted)">↳</span> ':'');
+    const tag=o.family?` <span style="color:var(--muted);font-weight:400;font-size:.9em">· ${o.family.count} models</span>`:(r.noAsk?' <span style="color:var(--muted);font-weight:400;font-size:.9em">· no ask</span>':'');
+    const tot={act:r.total,ask:r.ask},ach=!noAch&&tot.ask>0?tot.act/tot.ask*100:null;
+    let s=`<tr${trAttr}><td style="text-align:left;padding:4px 8px 4px ${o.member?22:8}px;position:sticky;left:0;background:var(--card);font-weight:${o.family||o.bold?700:500};white-space:nowrap">${arrow}${r.model}${tag}</td>
+      <td class="num" style="font-weight:600" title="${tot.ask?'Ask '+_fmtN(tot.ask):'No Ask'}">${_fmtN(tot.act)}${ach!=null?`<div style="font-size:.85em;font-weight:400;color:var(--muted)">${ach.toFixed(0)}%</div>`:''}</td>`;
+    r.cells.forEach((c,i)=>{s+=cell(c,i);});
+    return s+'</tr>';
+  };
+  const all={model:'All Models',cells:sumCells(list)};all.total=all.cells.reduce((s,c)=>s+c.act,0);all.ask=all.cells.reduce((s,c)=>s+c.ask,0);
+  let h=`<div class="ctitle-row" style="margin-top:14px;justify-content:flex-start;gap:14px;flex-wrap:wrap"><div class="ctitle" style="font-size:.85rem">📅 Monthly Trend — ${_askKeyLabel(key)}</div>
+    <span style="font-size:.74rem;color:var(--muted)">Leads per month${noAch?'':', and the % of that month\'s Ask (hover for the Ask)'}${_hasF(fMedium)?' · Source: '+fMedium.join(', '):''}</span></div>
+  <div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="tbl" style="font-size:.76rem;border-collapse:collapse;margin:4px 0 8px"><thead><tr>
+    <th style="text-align:left;min-width:150px;padding:5px 8px;position:sticky;left:0;background:var(--card);z-index:2">Model</th><th class="num" style="min-width:70px">Total</th>`;
+  ms.forEach((m,i)=>{h+=`<th class="num" style="min-width:70px">${m.replace(/'20(\d\d)$/,"'$1")}${pace[i]<100?`<div style="font-weight:400;font-size:.85em;color:var(--muted)">${_askDaysElapsed(m)}/${_askDaysInMonth(m)}d</div>`:''}</th>`;});
+  h+=`</tr></thead><tbody>`+line(all,{bold:true,style:' style="border-bottom:2px solid var(--border);background:rgba(108,99,255,.06)"'});
+  for(const it of _askClub(list,r=>r.model)){
+    if(!it.family){h+=line(it.row,{});continue;}
+    const fam={model:it.family+' family',cells:sumCells(it.members)};fam.total=fam.cells.reduce((s,c)=>s+c.act,0);fam.ask=fam.cells.reduce((s,c)=>s+c.ask,0);
+    const id=_askFamId('t',brand,it.family),open=_askFamOpen.has(id);
+    h+=line(fam,{family:{id,count:it.members.length,open}});
+    for(const mem of it.members)h+=line(mem,{member:{id,open}});
+  }
+  return h+`</tbody></table></div>`;
+}
 function _askModelDailyTable(rows,month,totalDays,brand){
+  if(_askIsMulti(month))return _askModelMonthlyTable(rows,month,brand);
   const P=_askActuals(month);
   const withActual=rows.filter(([,av])=>av.t);
   // With a State / BU / Model filter the brand may have no Ask row left but still have

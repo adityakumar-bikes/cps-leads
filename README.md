@@ -99,6 +99,20 @@ top-bar filters as every tab, so a pivot always matches the tab that shows the s
 * Code: `<trend-logic>` (quarters, points, partial periods, changes — plain functions) and `<trend-ui>` (the chart) in index.html.
   Test: `node scripts/test_trend.js` checks them against a brute-force reference on thousands of random timelines.
 
+### Ask vs Actual: several months at once
+* The month button on the Ask vs Actual tab opens a picker: tick any months (or use All months / an FY / Last 3 / Latest) and
+  Apply. With several months the Ask and the Actual are the sums of the months, the days add up (a period ending in the
+  running month is partial — paced, and projected on that month's last 4 days), and each brand's model table ends in a
+  **Monthly Trend** (leads per month and the % of that month's Ask) instead of the daily one. A brand whose Ask is missing for
+  some of the picked months is flagged (its ACH% would read high). Word / Excel exports carry the period in title and file name.
+* The tab opens on the top-bar Month filter: every filtered month that has an Ask (so an FY filter opens on that year to
+  date), or the latest month with lead data. The user's own pick is kept until that filter changes.
+* State / BU / Model filters apply to a period only when the daily cut (D.ask_cube) covers every month in it; otherwise the
+  tab says so and shows the figures unfiltered, as it does for a single month.
+* Code: the period key is the months joined by '|' (`_askMonthsOf`, `_askAskOf`, `_askActualsMulti`, `_askModelMonthlyTable`,
+  `_askMonthPicker`). `node scripts/test_ask_filters.js` checks every multi-month figure against the sum of the months by
+  brute force, under each filter.
+
 ---
 
 ## One-time Setup (15 minutes)
