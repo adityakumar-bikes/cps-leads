@@ -37,7 +37,8 @@ add up to the same total. Nothing is estimated by scaling one pre-aggregate by a
   (a mismatch becomes a warning in the page header).
 * Tests: `python3 scripts/test_refresh_pipeline.py`, `node scripts/test_fact_engine.js` (brute-force check of the engine on random
   filter mixes), `node scripts/test_ask_filters.js` (Ask vs Actual tab), `node scripts/test_saved_views.js` (saved views),
-  `node scripts/test_fy_filter.js` (financial year + opening month) and `node scripts/test_pivot.js` (Pivot tab) — the last three are described below.
+  `node scripts/test_fy_filter.js` (financial year + opening month), `node scripts/test_pivot.js` (Pivot tab) and
+  `node scripts/test_trend.js` (Overview trend chart) — the last four are described below.
 
 ### Top-bar filters: Financial year and the opening month
 
@@ -86,6 +87,17 @@ top-bar filters as every tab, so a pivot always matches the tab that shows the s
   that occur when large — plus the table, % views, selection maths and the .xlsx writer) and `<pivot-ui>` (the tab).
 * Test: `node scripts/test_pivot.js` checks every cell, total, subtotal, row order, row filter, % view, selection and exported
   table against a brute-force count of the raw leads for random fields and filter mixes, and opens the .xlsx files with openpyxl.
+
+### Overview trend chart (Lead Trend)
+* Shows the whole timeline whatever the Month / FY filter says: by **financial-year quarter** (Q1 = Apr–Jun … Q4 = Jan–Mar)
+  by default, or **by month** (the Quarterly / Monthly switch; the choice is kept in the browser under `cps-trend-view`).
+  Every other top-bar filter (brand, source, BU, model, state, IMS) changes the numbers; the months picked in the Month /
+  FY filter are highlighted. Clicking a quarter opens the monthly view with that quarter's months shaded.
+* Each quarter shows its leads and the change on the quarter before. A quarter the data does not fully cover (the running one,
+  up to the last day the data has) is striped, says "so far" and gets no change figure; in the monthly view the partial month's
+  line is dashed.
+* Code: `<trend-logic>` (quarters, points, partial periods, changes — plain functions) and `<trend-ui>` (the chart) in index.html.
+  Test: `node scripts/test_trend.js` checks them against a brute-force reference on thousands of random timelines.
 
 ---
 

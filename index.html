@@ -160,6 +160,8 @@ body.light #theme-toggle{background:rgba(255,255,255,.25);border-color:rgba(255,
            font-weight:700;vertical-align:middle;margin-left:3px;}
 .ctitle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
 .ctitle-row .ctitle{margin-bottom:0;}
+.tr-seg{display:flex;gap:0;} .tr-seg .pg-btn{padding:3px 10px;font-size:.72rem;border-radius:0;} .tr-seg .pg-btn:first-child{border-radius:5px 0 0 5px;} .tr-seg .pg-btn:last-child{border-radius:0 5px 5px 0;margin-left:-1px;}
+.tr-note{font-size:.7rem;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .tr-note a{color:var(--hl);text-decoration:none;}
 .exp-btn{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:5px;
          padding:3px 9px;font-size:.7rem;cursor:pointer;white-space:nowrap;flex-shrink:0;}
 .exp-btn:hover{border-color:var(--hl);color:var(--txt);}
@@ -362,7 +364,7 @@ body.light .pv-tbl td.pv-on,body.light .pv-tbl tbody tr:hover td.pv-on{backgroun
     <div class="cbox"><div class="ctitle">Source Mix</div><canvas id="ch-medium-pie" height="140"></canvas></div>
   </div>
   <div class="crow c2">
-    <div class="cbox"><div class="ctitle">Monthly Trend</div><canvas id="ch-trend-line" height="130"></canvas></div>
+    <div class="cbox"><div class="ctitle-row"><div class="ctitle">Lead Trend</div><div id="tr-seg" class="tr-seg"><button class="pg-btn" data-v="q" onclick="trSetView('q')">Quarterly</button><button class="pg-btn" data-v="m" onclick="trSetView('m')">Monthly</button></div></div><canvas id="ch-trend-line" height="130"></canvas><div id="tr-note" class="tr-note"></div></div>
     <div class="cbox"><div class="ctitle">Lead Type Distribution</div><canvas id="ch-lt-bar" height="130"></canvas></div>
   </div>
   <div class="crow c2">
@@ -1447,6 +1449,52 @@ function openingMonthFor(nowMs,months){
   return months.includes(cur)?cur:(months.length?months[months.length-1]:null);
 }
 // </fy-logic>
+// <trend-logic>
+// ─── Overview "Lead Trend" chart: the whole timeline by quarter (default) or by month ─────────────────────────────────
+// The chart always shows every month the data has — the Month / FY filter only highlights its months — while every other
+// top-bar filter changes the numbers. Quarters are financial-year quarters (Q1 = Apr–Jun … Q4 = Jan–Mar), named for the
+// FY they fall in. Plain functions of their arguments, so scripts/test_trend.js can drive them directly.
+function trQuarterOf(m){                         // "Nov'2026" -> {key:'Q3 FY27', span:'Oct–Dec 2026'}; null for a non-month
+  const p=/^([A-Za-z]{3})'(\d{4})$/.exec(String(m||''));
+  if(!p||!FY_MONTH_NO[p[1]])return null;
+  const mo=FY_MONTH_NO[p[1]],s=mo-((mo-1)%3);   // Apr–Jun, Jul–Sep, Oct–Dec, Jan–Mar line up with calendar quarters
+  const q=s>=4?(s-1)/3:4;
+  return{key:'Q'+q+' '+fyOfMonth(m),span:FY_MONTH_NAME[s-1]+'–'+FY_MONTH_NAME[s+1]+' '+p[2]};
+}
+function trDaysIn(m){const p=/^([A-Za-z]{3})'(\d{4})$/.exec(m);return new Date(Date.UTC(+p[2],FY_MONTH_NO[p[1]],0)).getUTCDate();}
+// The month a "YYYY-MM-DD" date falls in, as a month label ("2026-12-19" -> "Dec'2026"); '' when it isn't a date.
+function trMonthOfDate(d){const p=/^(\d{4})-(\d{2})-\d{2}$/.exec(String(d||''));return p?FY_MONTH_NAME[+p[2]-1]+"'"+p[1]:'';}
+// months: every month label in the data, oldest first. counts: {month: leads} under the filters. lastDate: the last day the
+// data has ("YYYY-MM-DD"; its month is partial unless it is the month's last day). sel: months to highlight (empty = all).
+// Returns points oldest first: {label, span, months, n, partial, note, chg (vs the point before; null for the first or a
+// partial point), hl}.
+function trSeries(view,months,counts,lastDate,sel){
+  const lm=trMonthOfDate(lastDate),ld=lastDate?+lastDate.slice(8,10):0;
+  const partMonth=lm&&months.includes(lm)&&ld<trDaysIn(lm)?lm:'';
+  const selSet=sel&&sel.length?new Set(sel):null;
+  const pts=[];
+  for(const m of months){
+    const n=counts[m]||0;
+    if(view==='m'){pts.push({label:m,span:m,months:[m],n,partial:m===partMonth,note:m===partMonth?'till '+ld+' '+m.slice(0,3):''});continue;}
+    const q=trQuarterOf(m);if(!q)continue;
+    let p=pts[pts.length-1];
+    if(!p||p.label!==q.key){p={label:q.key,span:q.span,months:[],n:0,partial:false,note:''};pts.push(p);}
+    p.months.push(m);p.n+=n;
+  }
+  for(const p of pts){
+    p.hl=!selSet||p.months.some(m=>selSet.has(m));
+    if(view!=='m'){
+      const short=p.months.length<3,part=p.months.includes(partMonth);
+      p.partial=short||part;
+      p.note=part?'till '+ld+' '+partMonth.slice(0,3):short?p.months.length+' of 3 months':'';
+    }
+  }
+  pts.forEach((p,i)=>{const b=pts[i-1];p.chg=!b||p.partial||b.partial||!b.n?null:(p.n-b.n)/b.n;});
+  return pts;
+}
+// "+12.3%" / "−4.0%" / "" — the change a point shows
+function trChgText(c){return c==null?'':(c>=0?'+':'−')+(Math.abs(c)*100).toFixed(1)+'%';}
+// </trend-logic>
 let _fyPrev=new Set();       // the Financial Years ticked when the filter last changed (adding a year is told apart from removing one)
 function populateFYFilter(){
   msSetOptions('fy',fyList(D.months_present));
@@ -2975,15 +3023,97 @@ function renderTab(name){
 function filteredLtTotals(){
   return fxCounts('lt');
 }
+// <trend-ui>
+const TR_STORE='cps-trend-view';
+let trView=(()=>{try{return localStorage.getItem(TR_STORE)==='m'?'m':'q';}catch(e){return 'q';}})();
+let trFocus=null;                                 // months of a quarter clicked in the quarterly view (highlighted by month)
+function trSetView(v){
+  trView=v==='m'?'m':'q';trFocus=null;
+  try{localStorage.setItem(TR_STORE,trView);}catch(e){}
+  renderOvTrend();
+}
+function trLastDate(){                            // the last day the lead data has
+  const dl=FX&&FX.dateLabels;return dl&&dl.length>1?dl[dl.length-1]:'';
+}
+function renderOvTrend(){
+  const months=D.months_present||[];
+  const counts=fxCounts('month',{ignore:{month:1}});
+  const sel=trFocus||(_hasF(fMonth)&&fMonth.length<months.length?fMonth:[]);
+  const pts=trSeries(trView,months,counts,trLastDate(),sel);
+  document.querySelectorAll('#tr-seg .pg-btn').forEach(b=>b.classList.toggle('active',b.dataset.v===trView));
+  const red='#e94560',redF=a=>'rgba(233,69,96,'+a+')';
+  const tc=chartTc(),gc=chartGc();
+  const lbl=pts.map(p=>trView==='q'?p.label:p.label.replace(/'20(\d{2})$/,"'$1"));
+  const stripes=a=>{                              // a partial bar: diagonal stripes, so it reads as "not finished yet"
+    const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');
+    x.fillStyle=redF(a*.35);x.fillRect(0,0,8,8);x.strokeStyle=redF(a);x.lineWidth=2.5;
+    x.beginPath();x.moveTo(-2,10);x.lineTo(10,-2);x.moveTo(-2,2);x.lineTo(2,-2);x.moveTo(6,10);x.lineTo(10,6);x.stroke();
+    return x.createPattern(c,'repeat');
+  };
+  const chgCol=c=>c==null?tc:c>=0?(_lt()?'#1a7f37':'#3fb950'):(_lt()?'#cf222e':'#f85149');
+  const band={id:'trBand',beforeDatasetsDraw(ch){          // shade the highlighted months in the monthly view
+    if(trView!=='m'||!sel.length)return;
+    const x=ch.scales.x,a=ch.chartArea,c=ch.ctx,step=pts.length>1?x.getPixelForValue(1)-x.getPixelForValue(0):a.right-a.left;
+    c.save();c.fillStyle=_lt()?'rgba(233,69,96,.08)':'rgba(233,69,96,.12)';
+    pts.forEach((p,i)=>{if(p.hl)c.fillRect(x.getPixelForValue(i)-step/2,a.top,step,a.bottom-a.top);});
+    c.restore();
+  }};
+  const tip={callbacks:{
+    title:it=>{const p=pts[it[0].dataIndex];return trView==='q'?p.label+' · '+p.span:p.label;},
+    label:it=>' '+fmtN(pts[it.dataIndex].n)+' leads',
+    afterLabel:it=>{const i=it.dataIndex,p=pts[i],out=[];
+      if(p.chg!=null)out.push(trChgText(p.chg)+' vs '+pts[i-1].label);
+      if(p.note)out.push((trView==='q'?'Partial quarter — ':'Partial month — ')+p.note);
+      if(trView==='q')out.push('Click to see its months');
+      return out;}}};
+  const alpha=p=>!sel.length?.85:p.hl?1:.5;     // the highlighted period stands out; nothing picked = all alike
+  let ds,opts;
+  if(trView==='q'){
+    ds=[{data:pts.map(p=>p.n),borderRadius:4,borderWidth:1.5,
+      backgroundColor:pts.map(p=>{const a=alpha(p);return p.partial?stripes(a):redF(a);}),
+      borderColor:pts.map(p=>redF(alpha(p))),
+      datalabels:{display:true,anchor:'end',align:'end',offset:2,textAlign:'center',font:{size:9},
+        color:c=>chgCol(pts[c.dataIndex].chg),
+        formatter:(v,c)=>{const p=pts[c.dataIndex];return [fmt(v),p.partial?'so far':trChgText(p.chg)].filter(Boolean);}}}];
+  }else{
+    const pi=pts.findIndex(p=>p.partial);
+    ds=[{data:pts.map(p=>p.n),borderColor:red,backgroundColor:redF(.1),fill:true,tension:.35,
+      pointRadius:pts.map(p=>p.hl&&sel.length?5:3),pointBackgroundColor:pts.map(p=>p.hl?red:redF(.4)),
+      pointBorderColor:pts.map(p=>p.hl?red:redF(.4)),
+      segment:{borderDash:c=>c.p1DataIndex===pi?[5,4]:undefined},
+      datalabels:{display:false}}];
+  }
+  opts={responsive:true,maintainAspectRatio:true,layout:{padding:{top:trView==='q'?22:4}},
+    plugins:{legend:{display:false},tooltip:tip,datalabels:{display:false}},
+    scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:10},autoSkip:trView==='m',maxRotation:0}},
+            y:{beginAtZero:true,grid:{color:gc},ticks:{color:tc,font:{size:10},callback:v=>fmt(v)}}},
+    onHover:(e,el)=>{e.native&&(e.native.target.style.cursor=trView==='q'&&el.length?'pointer':'default');},
+    onClick:(e,el)=>{if(trView!=='q'||!el.length)return;trView='m';trFocus=pts[el[0].index].months;
+      try{localStorage.setItem(TR_STORE,'m');}catch(x){}
+      setTimeout(renderOvTrend,0);}};            // not inside Chart.js's own click handling: the chart it is running on is replaced
+  if(charts['ch-trend-line'])charts['ch-trend-line'].destroy();
+  const cv=document.getElementById('ch-trend-line');
+  if(cv)charts['ch-trend-line']=new Chart(cv,{type:trView==='q'?'bar':'line',data:{labels:lbl,datasets:ds},options:opts,plugins:[band]});
+  // the line under the chart: what is highlighted and what is partial
+  const note=document.getElementById('tr-note');if(!note)return;
+  const parts=[];
+  if(trFocus)parts.push('Highlighted: '+pts.filter(p=>p.hl).map(p=>p.label).join(', ')+' <a href="#" onclick="trSetView(\'q\');return false">‹ back to quarters</a>');
+  else if(sel.length){
+    const whole=_hasF(fFY)&&fyMonthsOf(fFY,months).length===sel.length;   // the FY filter with no month picked inside it
+    parts.push((whole?'FY filter':'Month filter')+' highlighted ('+(whole?fFY.join(', '):sel.length===1?sel[0]:sel.length+' months')+')');
+  }
+  else parts.push('All months');
+  const pp=pts.find(p=>p.partial&&p.note.startsWith('till'));
+  if(pp)parts.push(pp.label+' is partial — data '+pp.note);
+  note.innerHTML=parts.join(' · ');
+}
+// </trend-ui>
 function renderOverview(){
   const bt=filteredBrandTotals();const bE=Object.entries(bt).sort(_byCountDesc);
   mkChart('ch-brand-bar','bar',bE.map(e=>e[0]),[{data:bE.map(e=>e[1]),backgroundColor:col(bE.map(e=>e[0]),BCOL,'#6C63FF'),borderRadius:4}],baseOpts());
   const mt=filteredMediumTotals();const mK=Object.keys(mt).filter(k=>mt[k]>0);
   mkChart('ch-medium-pie','doughnut',mK,[{data:mK.map(k=>mt[k]),backgroundColor:col(mK,MCOL,'#8b949e'),borderWidth:2,borderColor:'#1c2330'}],pieOpts());
-  const months=_monthsSel();
-  const mc=fxCounts('month');
-  const td=months.map(m=>mc[m]||0);
-  mkChart('ch-trend-line','line',months,[{data:td,borderColor:'#e94560',backgroundColor:'rgba(233,69,96,.1)',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#e94560'}],baseOpts());
+  renderOvTrend();
   const ltO=filteredLtTotals();const lt10=topN(ltO,10);
   mkChart('ch-lt-bar','bar',lt10.map(e=>e[0]),[{data:lt10.map(e=>e[1]),backgroundColor:col(lt10.map(e=>e[0]),LTCOL,'#6C63FF'),borderRadius:4}],hBarOpts());
   const st10=topN(fxCounts('state'),10);
